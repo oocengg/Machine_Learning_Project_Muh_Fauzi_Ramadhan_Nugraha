@@ -1,0 +1,7 @@
+segmen,pelanggan,recency_median,frequency_median,monetary_median,beli_lagi,belanja_berikutnya_median,pangsa_pelanggan,porsi_belanja,porsi_belanja_berikutnya
+Pelanggan andalan,891,9.0,7.0,2551.81,0.854,784.37,0.211,0.633,0.673
+Pelanggan rutin,821,37.0,3.0,1025.1,0.579,164.7,0.194,0.158,0.16
+Mulai menjauh,587,118.0,3.0,1125.17,0.484,0.0,0.139,0.131,0.086
+Pendatang baru,460,14.0,1.0,310.83,0.352,0.0,0.109,0.02,0.027
+Pembeli sesekali,362,47.0,1.0,312.715,0.331,0.0,0.086,0.016,0.016
+Lama tidak kembali,1103,201.0,1.0,246.86,0.218,0.0,0.261,0.041,0.038

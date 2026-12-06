@@ -1,0 +1,8 @@
+langkah,baris,pelanggan,terbuang
+Data mentah (2 sheet),1067371,5942,0
+Buang irisan 1-9 Des 2010 dari sheet 1,1044848,5942,22523
+Buang baris duplikat persis,1033036,5942,11812
+Buang Customer ID kosong,797885,5942,235151
+Pisahkan invoice retur,779495,5881,18390
+Buang Quantity/Price <= 0,779425,5878,70
+Buang StockCode non-produk,776596,5852,2829

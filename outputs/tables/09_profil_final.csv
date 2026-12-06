@@ -1,0 +1,5 @@
+segmen,pelanggan,recency_median,frequency_median,monetary_median,beli_lagi,belanja_berikutnya_median,pangsa_pelanggan,porsi_belanja,porsi_belanja_berikutnya
+2,709,8.0,10.0,3530.95,0.907,1099.82,0.168,0.639,0.674
+3,1176,58.0,4.0,1293.945,0.563,172.8,0.278,0.241,0.194
+0,837,12.0,2.0,521.54,0.444,0.0,0.198,0.065,0.076
+1,1502,162.5,1.0,258.575,0.244,0.0,0.356,0.055,0.056

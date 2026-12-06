@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segmentasi Pelanggan Ritel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F5F1; --card:#FFFFFF; --ink:#15171C; --muted:#6B6F78; --line:#E3E1DA; --soft:#ECEAE3;
+  --c2:#2F6FDB; --c3:#EE8A2A; --c0:#24A06B; --c1:#DD4B4B; --base:#B9B6AD;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0E0F12;overflow:hidden}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;background:var(--bg);transform-origin:center;overflow:hidden;border-radius:6px}
+.slide{position:absolute;inset:0;padding:88px 110px 80px;opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility 0s .5s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .5s var(--ease)}
+.kicker{font-size:18px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:28px;height:3px;border-radius:2px;background:var(--ink)}
+h1{font-size:84px;line-height:1.02;font-weight:800;letter-spacing:-.03em}
+h2{font-size:50px;line-height:1.08;font-weight:800;letter-spacing:-.025em;margin-top:18px;max-width:1250px}
+p.lead{font-size:26px;line-height:1.45;color:var(--muted);max-width:980px;margin-top:20px}
+.muted{color:var(--muted)}
+.foot{position:absolute;left:110px;right:110px;bottom:34px;display:flex;justify-content:space-between;font-size:15px;color:var(--muted);letter-spacing:.02em}
+/* animasi dasar: elemen .anim muncul saat slide aktif / langkahnya tiba */
+.anim{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.anim.in{opacity:1;transform:none}
+.anim.pop{transform:scale(.92)}
+.anim.pop.in{transform:none}
+.anim.left{transform:translateX(-30px)}
+.anim.left.in{transform:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 32px}
+.num{font-variant-numeric:tabular-nums}
+/* progress */
+#progress{position:absolute;left:0;top:0;height:5px;background:var(--ink);transition:width .5s var(--ease);z-index:5}
+#hint{position:fixed;right:18px;bottom:14px;color:#8a8d94;font:13px/1.4 "Plus Jakarta Sans",system-ui;opacity:.8;transition:opacity 1s}
+
+/* ---------- 1 judul ---------- */
+#s1{background:radial-gradient(900px 700px at 78% 48%,#1C2230 0%,#12151B 55%,#0C0E12 100%);color:#F3F2EE;padding:0}
+#s1 canvas{position:absolute;inset:0;width:100%;height:100%}
+#s1 .wrap{position:absolute;left:110px;top:0;bottom:0;width:820px;z-index:1;display:flex;flex-direction:column;justify-content:center}
+#s1 .kicker{color:#9AA0AA}
+#s1 .kicker::before{background:#F3F2EE}
+#s1 h1{font-size:72px;line-height:1.05}
+#s1 h1 span{display:inline-block}
+#s1 h1 .hl{background:linear-gradient(90deg,#2F6FDB,#24A06B 40%,#EE8A2A 70%,#DD4B4B);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:8px}
+#s1 .sub{font-size:24px;font-weight:500;color:#9AA0AA;margin-top:28px;line-height:1.4}
+#s1 .chips{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+#s1 .chips span{font-size:17px;font-weight:600;color:#D9DCE2;border:1px solid #2C323D;background:#171B22;border-radius:999px;padding:8px 16px}
+#s1 .chips b{color:#fff;font-weight:800}
+#s1 .who{margin-top:56px;display:flex;align-items:center;gap:20px}
+#s1 .who img{height:60px}
+#s1 .who b{font-size:23px;display:block}
+#s1 .who span{font-size:18px;color:#9AA0AA}
+.todo{display:inline-block;border:2px dashed #C9C5BB;border-radius:10px;padding:4px 12px;color:var(--muted);font-style:italic;font-weight:500}
+.mono{width:60px;height:60px;border-radius:16px;background:#1E232C;border:1px solid #2C323D;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:13px}
+.mono i{border-radius:50%}
+
+/* ---------- 2 masalah ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:36px}
+.stat .v{font-size:52px;font-weight:800;letter-spacing:-.03em}
+.stat .l{font-size:18px;color:var(--muted);margin-top:4px;line-height:1.3}
+.use-head{margin-top:30px;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.use-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:14px}
+.use{padding:20px 22px;border-radius:20px;display:grid;grid-template-columns:44px 1fr;gap:6px 14px;align-items:start}
+.use .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;grid-row:1/3}
+.use .ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.use .qq{font-size:20px;font-weight:700;line-height:1.25}
+.use .aa{font-size:16px;color:var(--muted);line-height:1.35}
+.bridge{margin-top:22px;display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;gap:0}
+.bridge .bx{border-radius:18px;padding:18px 24px;font-size:19px;line-height:1.4;min-height:84px;display:flex;align-items:center}
+.bridge .prob{background:#F8E3E3;color:#7A2323}
+.bridge .sol{background:#E3ECFB;color:#1E3F82}
+.bridge .arr{height:3px;background:var(--ink);position:relative;margin:0 12px;transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease) .35s}
+.bridge .arr::after{content:"";position:absolute;right:-2px;top:-6px;border-left:12px solid var(--ink);border-top:7.5px solid transparent;border-bottom:7.5px solid transparent}
+.bridge.in .arr{transform:none}
+.bridge .sol{opacity:0;transform:translateX(-16px);transition:opacity .6s var(--ease) .7s,transform .6s var(--ease) .7s}
+.bridge.in .sol{opacity:1;transform:none}
+.question{margin-top:20px;display:flex;gap:24px;align-items:center;background:var(--ink);color:#fff;border-radius:22px;padding:24px 34px}
+.question .q{font-size:26px;font-weight:600;line-height:1.35}
+.question .mark{font-size:64px;font-weight:800;line-height:1;color:var(--c3)}
+/* ---------- 3 corong ---------- */
+.funnel{margin-top:48px;display:flex;flex-direction:column;gap:13px}
+.frow{display:grid;grid-template-columns:470px 1fr 150px;align-items:center;gap:24px;font-size:21px}
+.frow .bar{height:34px;background:var(--soft);border-radius:9px;overflow:hidden}
+.frow .fill{height:100%;width:0;background:var(--ink);border-radius:9px;transition:width 1.1s var(--ease);transition-delay:calc(var(--d,0s) + .15s)}
+.in .fill,.fill.in,.in .mrow .fill,.in .pr .fill,.in .frow .fill{width:var(--w)}
+.frow .cut{text-align:right;color:var(--c1);font-weight:600}
+.frow.final .fill{background:var(--c2)}
+.frow.final .lbl{font-weight:700}
+.funnel-total{margin-top:30px;font-size:24px}
+.funnel-total b{font-size:30px}
+
+/* ---------- 4 RFM ---------- */
+.rfm{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
+.rfm .card{position:relative;overflow:hidden;min-height:340px}
+.rfm .letter{font-size:150px;font-weight:800;line-height:.8;letter-spacing:-.05em;opacity:.95}
+.rfm .t{font-size:30px;font-weight:700;margin-top:26px}
+.rfm .d{font-size:21px;color:var(--muted);margin-top:8px;line-height:1.4}
+.rfm .good{position:absolute;top:28px;right:28px;font-size:16px;font-weight:600;padding:7px 14px;border-radius:999px;background:var(--soft)}
+.example{margin-top:30px;display:flex;align-items:center;gap:34px;font-size:23px}
+.example .chip{background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;font-weight:600}
+.example b{font-size:30px}
+
+/* ---------- 5 waktu ---------- */
+.tl{margin-top:70px;position:relative}
+.tl .axis{position:relative;height:2px;background:var(--line);margin:0 0 0 220px}
+.tl .tick{position:absolute;top:-8px;width:2px;height:18px;background:var(--muted)}
+.tl .tick span{position:absolute;top:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--muted)}
+.tl .tick.cut{background:rgba(21,23,28,.15);height:300px;top:-260px;width:2px}
+.tl .tick.cut span{top:286px;color:var(--ink);font-weight:700}
+.lane{display:grid;grid-template-columns:220px 1fr;align-items:center;height:96px}
+.lane .name{font-size:24px;font-weight:700}
+.lane .name small{display:block;font-size:17px;font-weight:500;color:var(--muted)}
+.lane .track{position:relative;height:56px}
+.seg{position:absolute;top:0;height:56px;border-radius:12px;display:flex;align-items:center;padding:0 18px;font-size:18px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease);transition-delay:var(--d,0s)}
+.lane.in .seg{transform:none}
+.seg.f{background:var(--ink)}
+.seg.h{background:var(--c3)}
+.seg.u{background:var(--c2)}
+.legend{display:flex;gap:28px;font-size:19px;color:var(--muted);margin-top:96px;align-items:center}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-3px;margin-right:8px}
+.note{font-size:22px;line-height:1.45;max-width:1200px}
+
+/* ---------- 6 model ---------- */
+.s6grid{display:grid;grid-template-columns:800px 1fr;gap:48px;margin-top:40px;align-items:start}
+.models{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.mrow{display:grid;grid-template-columns:250px 1fr 78px 112px;align-items:center;gap:20px;font-size:22px;padding:10px 14px;margin:0 -14px;line-height:1.2;border-radius:14px;transition:background .5s,opacity .5s}
+.mrow .bar{height:40px;background:var(--soft);border-radius:10px;overflow:hidden}
+.mrow .fill{height:100%;width:0;background:var(--base);border-radius:10px;transition:width 1.1s var(--ease);transition-delay:var(--d,0s)}
+.mrow .v{font-weight:700;text-align:right}
+.ari{white-space:nowrap;font-size:19px;font-weight:700;padding:7px 14px;border-radius:999px;background:var(--soft);justify-self:start;opacity:0;transition:opacity .6s;transition-delay:var(--d,0s)}
+.show-ari .ari{opacity:1}
+.mhead{display:grid;grid-template-columns:250px 1fr 78px 112px;gap:20px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pick .mrow{opacity:.35}
+.pick .mrow.win{opacity:1;background:#E8EFFC}
+.mrow.win .fill{background:var(--c2)}
+.s6note{font-size:19px;color:var(--muted);margin-top:26px;line-height:1.45}
+.ktune{padding:24px 26px 18px}
+.ktune .kt{font-size:21px;font-weight:700}
+.ktune .kl{display:flex;gap:18px;font-size:16px;color:var(--muted);margin-top:6px}
+.ktune .kl i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:4px;margin-right:6px}
+.ktune svg{width:100%;height:auto;overflow:visible;margin-top:6px}
+.ktune text{font-family:inherit;font-size:15px;fill:var(--muted)}
+.ktune .gl{stroke:var(--soft);stroke-width:1.5}
+.ktune .shade{fill:var(--soft);opacity:.7}
+.ktune .ln{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset 1.6s var(--ease) .2s}
+.ktune.in .ln{stroke-dashoffset:0}
+.ktune .km{stroke:var(--c2)} .ktune .gm{stroke:var(--base)}
+.ktune .pt{opacity:0;transition:opacity .4s;transition-delay:var(--d)}
+.ktune.in .pt{opacity:1}
+.ktune .mark{opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .5s,transform .6s var(--ease)}
+.ktune.pick4 .mark{opacity:1;transform:none}
+.ktune .mark text{fill:var(--c2);font-weight:700;font-size:16px}
+
+/* ---------- 7 stabil ---------- */
+.two{display:grid;grid-template-columns:520px 1fr;gap:70px;margin-top:50px;align-items:center}
+.ring{position:relative;width:420px;height:420px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:30}
+.ring .bg{stroke:var(--soft)}
+.ring .fg{stroke:var(--c2);stroke-linecap:round;stroke-dasharray:1100;stroke-dashoffset:1100;transition:stroke-dashoffset 1.8s var(--ease) .2s}
+.ring.in .fg{stroke-dashoffset:calc(1100 - 1100 * .955)}
+.ring .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .center b{font-size:96px;font-weight:800;letter-spacing:-.04em;display:block}
+.ring .center small{font-size:21px;color:var(--muted);display:block;margin-top:6px}
+.lc svg{width:100%;height:auto;overflow:visible}
+.lc .path{fill:none;stroke:var(--c2);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2000;stroke-dashoffset:2000;transition:stroke-dashoffset 2s var(--ease) .2s}
+.lc.in .path{stroke-dashoffset:0}
+.lc .pt{fill:var(--c2);opacity:0;transition:opacity .4s;transition-delay:var(--d)}
+.lc.in .pt{opacity:1}
+.lc text{font-family:inherit;font-size:17px;fill:var(--muted)}
+.lc .gl{stroke:var(--line);stroke-width:1.5}
+
+/* ---------- 8 klaster ---------- */
+.clu{display:grid;grid-template-columns:720px 1fr;gap:44px;margin-top:30px;align-items:start}
+#scatter{width:720px;height:530px;background:var(--card);border:1px solid var(--line);border-radius:22px}
+#scatter text{font-family:inherit;font-size:16px;fill:var(--muted)}
+#scatter .gl{stroke:var(--soft);stroke-width:1.5}
+#scatter circle{fill:#A7A49B;opacity:0;transform:scale(0);transform-box:fill-box;transform-origin:center;transition:opacity .6s var(--ease),transform .6s var(--ease),fill .8s ease;transition-delay:var(--d)}
+#scatter.in circle{opacity:.55;transform:none}
+#scatter.col circle[data-c="2"]{fill:var(--c2)}
+#scatter.col circle[data-c="3"]{fill:var(--c3)}
+#scatter.col circle[data-c="0"]{fill:var(--c0)}
+#scatter.col circle[data-c="1"]{fill:var(--c1)}
+.ccards{display:flex;flex-direction:column;gap:12px}
+.cc{display:grid;grid-template-columns:14px 1fr auto;column-gap:18px;row-gap:0;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 22px}
+.cc .dot{width:14px;height:52px;border-radius:7px}
+.cc .n{font-size:23px;font-weight:700}
+.cc .m{font-size:16px;color:var(--muted);margin-top:3px}
+.cc .share{text-align:right}
+.cc .share b{font-size:32px;font-weight:800;display:block;letter-spacing:-.02em}
+.cc .share span{font-size:15px;color:var(--muted)}
+.cc .act{grid-column:2/4;font-size:17px;font-weight:600;border-top:1px dashed var(--line);max-height:0;overflow:hidden;padding-top:0;margin-top:0;transition:max-height .6s var(--ease),padding .6s var(--ease),margin .6s var(--ease),opacity .6s}
+.cc .act.in{max-height:52px;padding-top:8px;margin-top:10px}
+
+/* ---------- 9 uji ---------- */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:46px}
+.metric .h{display:flex;justify-content:space-between;align-items:baseline}
+.metric .h b{font-size:25px;white-space:nowrap}
+.metric .h{gap:16px}
+.metric .h span{text-align:right}
+.metric .h span{font-size:17px;color:var(--muted)}
+.pair{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.pr{display:grid;grid-template-columns:130px 1fr 90px;gap:16px;align-items:center;font-size:18px}
+.pr .bar{height:30px;background:var(--soft);border-radius:8px;overflow:hidden;position:relative}
+.pr .fill{height:100%;width:0;border-radius:8px;background:var(--base);transition:width 1.1s var(--ease);transition-delay:var(--d,0s)}
+.pr.km .fill{background:var(--c2)}
+.pr .v{font-weight:700;text-align:right}
+.pr.km .v{color:var(--c2)}
+.majority{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--ink);opacity:.45}
+.fair{margin-top:26px;display:flex;gap:18px;align-items:center;font-size:21px}
+.fair .chip{white-space:nowrap;padding:10px 18px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600}
+
+/* ---------- 10 penutup ---------- */
+.points{margin-top:48px;display:flex;flex-direction:column;gap:20px}
+.pt10{display:grid;grid-template-columns:72px 1fr;gap:24px;align-items:center;font-size:27px;line-height:1.4}
+.pt10 .i{width:72px;height:72px;border-radius:20px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800}
+.limits{margin-top:40px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:19px}
+.limits .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px}
+.thanks{position:absolute;right:110px;bottom:90px;font-size:64px;font-weight:800;letter-spacing:-.03em}
+
+/* ---------- evaluasi silhouette ---------- */
+.ev{display:grid;grid-template-columns:800px 1fr;gap:40px;margin-top:36px;align-items:start}
+.ktune .evfill{fill:var(--c2);opacity:0;transition:opacity .8s 1.2s}
+.ktune.in .evfill{opacity:.13}
+.ktune .lbl{font-weight:700;font-size:15px}
+.evside{display:flex;flex-direction:column;gap:20px}
+.evside .card{padding:24px 28px}
+.evside .t{font-size:21px;font-weight:700}
+.evside .s{font-size:16px;color:var(--muted);margin-top:4px;line-height:1.4}
+.scale{position:relative;margin:46px 0 40px}
+.scale .bar{display:flex;height:58px;border-radius:12px;overflow:hidden}
+.scale .bar span{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:14px;line-height:1.25;text-align:center;color:#3B3E45}
+.scale .bar span b{font-size:15px}
+.scale .mk{position:absolute;top:-8px;bottom:-8px;width:3px;border-radius:2px;transform:translateX(-50%)}
+.scale .mk i{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:15px;font-weight:700}
+.scale .mk.md{background:var(--c2)} .scale .mk.md i{bottom:100%;margin-bottom:4px;color:var(--c2)}
+.scale .mk.rd{background:var(--ink)} .scale .mk.rd i{top:100%;margin-top:4px;color:var(--muted)}
+.gapv{font-size:44px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.evnote{margin-top:24px;font-size:22px;line-height:1.45}
+/* ---------- upaya ---------- */
+.tests{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.tests .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:17px}
+.uphead,.up{display:grid;grid-template-columns:320px 1fr 70px 420px;gap:18px;align-items:center}
+.uphead{margin-top:22px;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ups{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+.up{font-size:19px;line-height:1.2}
+.up small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.up .bar{height:28px;background:var(--soft);border-radius:8px;position:relative}
+.up .fill{height:100%;width:0;border-radius:8px;background:var(--base);transition:width 1.1s var(--ease);transition-delay:var(--d,0s)}
+.up.ok .fill{background:var(--c0)}
+.up.in .fill,.in .jr .fill{width:var(--w)}
+.up .rnd{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:var(--ink);left:var(--r)}
+.up .v{font-weight:700;text-align:right}
+.up .st{font-size:16px;color:#A23A3A;line-height:1.3}
+.up.ok .st{color:#1C7A52;font-weight:600}
+.upsum{margin-top:20px;font-size:21px;line-height:1.45;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 24px}
+/* ---------- hasil dan solusi ---------- */
+.sol{display:grid;grid-template-columns:600px 1fr;gap:46px;margin-top:36px;align-items:start}
+.jac .t{font-size:21px;font-weight:700}
+.jac .s{font-size:16px;color:var(--muted);margin-top:4px}
+.jrows{position:relative;margin-top:30px;display:flex;flex-direction:column;gap:14px}
+.jr{display:grid;grid-template-columns:190px 1fr 62px;gap:14px;align-items:center;font-size:18px}
+.jr .bar{height:30px;background:var(--soft);border-radius:8px;position:relative}
+.jr .fill{height:100%;width:0;border-radius:8px;transition:width 1.1s var(--ease);transition-delay:var(--d,0s)}
+.jr .v{font-weight:700;text-align:right}
+.jr .thr{position:absolute;top:-6px;bottom:-6px;left:70%;border-left:2px dashed var(--ink);opacity:.5}
+.jlegend{margin-top:12px;font-size:15px;color:var(--muted);text-align:right}
+.kpis{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.kpis .chip{background:var(--soft);border-radius:999px;padding:8px 16px;font-size:18px;font-weight:600}
+.verdict{background:var(--ink);color:#fff;border-radius:22px;padding:24px 30px;font-size:22px;line-height:1.45}
+.verdict b{color:#F5B26B}
+.solh{margin-top:26px;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sps{margin-top:12px;display:flex;flex-direction:column;gap:14px}
+.sp{display:grid;grid-template-columns:48px 1fr;gap:18px;align-items:center;font-size:20px;line-height:1.4}
+.sp .i{width:48px;height:48px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:21px;font-weight:800}
+
+/* ---------- susun ulang 14 slide ---------- */
+.mrow2{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.mrow2 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:18px}
+.mrow2 .chip b{margin-right:6px}
+.mrow2 .chip.warn{background:#F8E3E3;border-color:#F0C9C9;color:#7A2323}
+/* ---------- praproses dan validasi ---------- */
+#s3 h2{font-size:44px}
+.pv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:22px}
+.pvc{position:relative}
+.pv>.pvc+.pvc::before{content:"";position:absolute;left:-28px;top:0;bottom:0;width:1px;background:var(--line)}
+.pvh{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800}
+.pvh span{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:17px}
+.pvs{font-size:14px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:18px}
+#s3 .funnel{margin-top:8px;gap:8px}
+#s3 .frow{grid-template-columns:250px 1fr 92px;gap:14px;font-size:17px}
+#s3 .frow .bar{height:22px;border-radius:6px}
+#s3 .funnel-total{margin-top:12px;font-size:18px}
+#s3 .funnel-total b{font-size:19px}
+.rfm3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.rfm3 .card{padding:10px 14px;border-radius:14px;display:flex;align-items:center;gap:10px}
+.rfm3 b{font-size:34px;font-weight:800;line-height:1}
+.rfm3 span{font-size:16px;line-height:1.25;color:var(--muted)}
+.pipe2{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pipe2 span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:16px;font-weight:700}
+.pipe2 span.k{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pipe2 i{width:18px;height:2px;background:var(--ink);position:relative}
+.pipe2 i::after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid var(--ink);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.pipe2 em{flex-basis:100%;font-style:normal;font-size:15px;color:var(--muted);margin-top:2px}
+.pvt{margin-top:14px;position:relative}
+.pvt .pvln{display:grid;grid-template-columns:118px 1fr;align-items:center;height:58px}
+.pvt .pvnm{font-size:19px;font-weight:700}
+.pvt .pvnm small{display:block;font-size:14px;font-weight:500;color:var(--muted)}
+.pvt .pvtr{position:relative;height:38px}
+.pvt .pvtr i{position:absolute;top:0;height:38px;border-radius:9px;display:flex;align-items:center;padding:0 10px;font-size:14.5px;font-weight:600;font-style:normal;color:#fff;white-space:nowrap;overflow:hidden;transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) calc(var(--d,0s) + .2s)}
+.pvt .pvln.in .pvtr i{transform:none}
+.pvt .pvtr i.h{transition-delay:calc(var(--d,0s) + .6s)}
+.pvt .pvtr .f{background:var(--ink)}.pvt .pvtr .u{background:var(--c2)}.pvt .pvtr .h{background:var(--c3)}
+.pvt .pvax{position:relative;height:2px;background:var(--line);margin:14px 0 30px 118px}
+.pvt .tk{position:absolute;top:-6px;width:2px;height:14px;background:var(--muted)}
+.pvt .tk span{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--muted);white-space:nowrap}
+.pvt .tk:first-child span{transform:none;left:0}
+.pvt .tk:last-child span{transform:none;left:auto;right:0}
+.pvt .tk.c{background:rgba(21,23,28,.25);height:136px;top:-128px}
+.pvt .tk.c span{top:136px;color:var(--ink);font-weight:700}
+.pvnote{display:flex;gap:10px;align-items:flex-start;font-size:17px;color:var(--muted);line-height:1.35}
+.pvnote i{flex:none;width:14px;height:14px;border-radius:4px;margin-top:3px}
+.pvl{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.pvl li{font-size:18px;line-height:1.35;padding-left:26px;position:relative}
+.pvl li::before{content:"";position:absolute;left:4px;top:5px;width:12px;height:7px;border-left:2.5px solid var(--c0);border-bottom:2.5px solid var(--c0);transform:rotate(-45deg)}
+.pvx{font-size:18px;margin-top:6px;line-height:1.35}
+/* ---------- metrik penilaian ---------- */
+#m3 h2{font-size:44px}
+.mtg{display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:20px;margin-top:20px}
+.mt{padding:20px 24px;border-radius:22px;display:flex;flex-direction:column}
+.mt .role{align-self:flex-start;color:#fff;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:5px 12px}
+.mt .nm{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:10px}
+.mt .fm{font-size:16px;color:var(--muted);margin-top:2px}
+.mt .it{font-size:18px;line-height:1.36;margin-top:11px}
+.mt .it b{display:block;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.sc{margin-top:4px}
+.sc .tk{position:relative;height:20px;font-size:14px;color:var(--muted)}
+.sc .tk em{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.sc .tk em:first-child{transform:none}
+.sc .tk em:last-child{transform:translateX(-100%)}
+.sc .bar{position:relative;display:flex;height:24px;border-radius:7px;overflow:visible}
+.sc .bar i{display:block;height:100%}
+.sc .bar i:first-child{border-radius:7px 0 0 7px}
+.sc .bar i:last-of-type{border-radius:0 7px 7px 0}
+.sc .zn{display:flex;font-size:14.5px;font-weight:600;margin-top:4px}
+.sc .zn span{text-align:center;white-space:nowrap;overflow:visible}
+.sc .tg{position:absolute;top:-5px;bottom:-5px;border-left:3px dashed var(--ink)}
+.sc .tg span{display:none}
+.mt .src{font-size:14px;color:var(--muted);margin-top:6px;font-style:italic}
+.mt .tgt{margin-top:auto;background:var(--soft);border-radius:14px;padding:13px 16px;font-size:17px;line-height:1.38}
+.mt .src{margin-bottom:14px}
+.mtx{margin-top:14px;font-size:16.5px;color:var(--muted);line-height:1.4}
+.mtx b{color:var(--ink)}
+/* ---------- 2 bentuk data ---------- */
+#d2 .stats{margin-top:26px}
+#d2 .stat .v{font-size:44px}
+.dt{margin-top:26px;padding:8px 0 6px;overflow:hidden}
+.dt .r{display:grid;grid-template-columns:100px 100px 1fr 92px 178px 84px 168px 140px;gap:0 14px;align-items:center;padding:0 26px;height:44px;font-size:17px;border-top:1px solid var(--line);transition:background .5s var(--ease)}
+.dt .r>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt .r .n{text-align:right;font-variant-numeric:tabular-nums}
+.dt .h{height:62px;border-top:0;align-items:end;padding-bottom:10px}
+.dt .h b{display:block;font-size:17px}
+.dt .h small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+.dt .cd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px}
+.dt .na{color:#B4541A;font-style:italic}
+.dt .neg{color:#B42323;font-weight:700}
+.dt.s1 .r.grp{background:#E7EEFB}
+.dt.s1 .r.grp .iv{color:#1E3F82;font-weight:800}
+.dt.s2 .r.bad{background:#FBEAEA}
+.dt.s3 .r.miss{background:#FDF1E4}
+.dt.s3 .k{color:var(--ink);font-weight:800}
+.dt.s3 .k.na{color:#B4541A}
+.dt .key{font-style:normal;font-size:12px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px;opacity:0;transition:opacity .5s var(--ease)}
+.dt.s3 .key{opacity:1}
+#d2 .notes{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+#d2 .notes+.notes{margin-top:10px}
+#d2 .notes .chip{border-radius:999px;padding:9px 18px;font-size:17px;border:1px solid}
+#d2 .notes .c-bad{background:#FBEAEA;border-color:#F0C9C9;color:#7A2323}
+#d2 .notes .c-miss{background:#FDF1E4;border-color:#F3D5B5;color:#7A3E10}
+#d2 .notes .c-ok{background:var(--card);border-color:var(--line)}
+#d2 .notes .c-grp{background:#E7EEFB;border-color:#C9D8F4;color:#1E3F82}
+#s2 h2{font-size:44px}
+#s2 .use-head{margin-top:24px}
+#s2 .use-grid{margin-top:12px}
+#s2 .use{padding:16px 20px}
+.eda{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:12px}
+.ef{padding:14px 18px;border-radius:18px;border-top:4px solid var(--ac)}
+.ef .t{font-size:15px;font-weight:700;color:var(--ac)}
+.ef .v{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:2px}
+.ef .l{font-size:14.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.edanote{font-size:15px;color:var(--muted);margin-top:8px}
+#s2 .why{margin-top:22px;background:#F8E3E3;color:#7A2323;border-radius:16px;padding:14px 22px;font-size:19px;line-height:1.4}
+.ukd{display:grid;grid-template-columns:1fr 1.3fr 1.7fr;gap:16px;margin-top:14px}
+.uk{padding:16px 20px;border-radius:18px;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.uk .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.uk .ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.uk .t{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.uk .d{font-size:19px;font-weight:700;line-height:1.3;margin-top:3px}
+.mrow2 .chip.ok{background:#E2F3EA;border-color:#BFE3CF;color:#155C3A}
+#s2 .question{margin-top:16px;padding:18px 28px}
+#s2 .question .q{font-size:21px}
+#s2 .bridge{margin-top:18px}
+#s2 .bridge .bx{min-height:64px;padding:12px 22px}
+.bridge .bx.sol{margin-top:0;display:flex;gap:0}
+#s2 .mrow2{margin-top:14px}
+.pf{display:grid;grid-template-columns:820px 1fr;gap:40px;margin-top:34px;align-items:start}
+.rfm2{display:flex;flex-direction:column;gap:12px}
+.rfm2 .card{display:grid;grid-template-columns:70px 1fr;align-items:center;padding:16px 22px}
+.rfm2 .letter{font-size:64px;font-weight:800;line-height:1}
+.rfm2 .t{font-size:22px;font-weight:700}
+.rfm2 .d{font-size:16px;color:var(--muted);margin-top:2px}
+.pipe{font-size:17px;color:var(--muted);padding-left:4px}
+.pipe code{font-size:16px}
+#s5 .legend{margin-top:80px}
+#s7 .two{margin-top:30px;grid-template-columns:400px 1fr;gap:56px}
+#s7 .ring{width:360px;height:360px}
+#s7 .ring .center b{font-size:80px}
+#s7 .lc{margin-top:18px!important}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.dg .card{padding:16px 22px}
+.dg .t{font-size:18px;font-weight:700}
+.dg .s{font-size:16px;color:var(--muted);margin-top:4px;line-height:1.4}
+.jd{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 6px}
+.jd:first-child{margin-left:0}
+.ub{display:grid;grid-template-columns:520px 1fr;gap:40px;margin-top:36px;align-items:start}
+.ub .card{padding:24px 28px}
+.ub .t{font-size:21px;font-weight:700}
+.ub .s{font-size:16px;color:var(--muted);margin-top:4px;line-height:1.4}
+#gapchart svg{width:100%;height:auto;margin:8px 0 6px}
+#gapchart text{font-family:inherit;font-size:14px;fill:var(--muted)}
+.ubrows{position:relative;margin-top:30px;display:flex;flex-direction:column;gap:16px;padding-bottom:40px}
+.ubr{display:grid;grid-template-columns:250px 1fr 64px;gap:14px;align-items:center;font-size:18px}
+.ubr.hl span:first-child{font-weight:700}
+.ubr .bar{height:34px;background:var(--soft);border-radius:8px;position:relative}
+.ubr .fill{height:100%;width:0;border-radius:8px;background:var(--base);transition:width 1.1s var(--ease);transition-delay:var(--d,0s)}
+.ubr.hl .fill{background:var(--c2)}
+.in .ubr .fill{width:var(--w)}
+.ubr .mdl{position:absolute;top:-5px;bottom:-5px;left:34%;width:3px;border-radius:2px;background:var(--ink)}
+.ubr .v{font-weight:700;text-align:right}
+.ubaxis{position:absolute;left:264px;right:78px;top:-12px;bottom:0;pointer-events:none}
+.ubaxis i{position:absolute;top:0;bottom:22px;border-left:2px dashed var(--c1);font-style:normal}
+.ubaxis i.tg{left:70%}
+.ubaxis i.md{left:34%;border-left:none}
+.ubaxis i b{position:absolute;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font-size:14px}
+.ubaxis i.tg b{color:var(--c1)}
+.ubaxis i.md b{color:var(--ink)}
+.verdict.anim{margin-top:0}
+.tr{display:grid;grid-template-columns:760px 1fr;gap:40px;margin-top:36px;align-items:start}
+.tr .card{padding:24px 28px}
+.tr .t{font-size:21px;font-weight:700}
+.tr .s{font-size:16px;color:var(--muted);margin-top:4px}
+#trans svg{width:100%;height:auto;margin-top:12px;overflow:visible}
+#trans text{font-family:inherit}
+.fis{margin-top:22px;display:flex;flex-direction:column;gap:14px}
+.fi{display:grid;grid-template-columns:110px 1fr 70px;gap:14px;align-items:center;font-size:18px}
+.fi .bar{height:30px;background:var(--soft);border-radius:8px}
+.fi .fill{height:100%;width:0;border-radius:8px;transition:width 1.1s var(--ease);transition-delay:var(--d,0s)}
+.in .fi .fill{width:var(--w)}
+.fi .v{font-weight:700;text-align:right}
+.cc .err{font-size:15px;color:#A23A3A;font-weight:600;margin-top:3px}
+.endg{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:36px}
+.eth{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.eth>div{font-size:18px;line-height:1.35;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.eth b{display:block;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#s10 .sp{font-size:20px}
+#s10 .limits{margin-top:28px;font-size:18px}
+#s10 .thanks{bottom:70px;font-size:52px}
+
+/* ---------- grid 35 cara ---------- */
+.leg35{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.leg35 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;display:flex;align-items:center;gap:7px}
+.leg35 .chip i{width:12px;height:12px;border-radius:3px;background:var(--gc)}
+.leg35 .okc i{background:#BFE3CD;border:1px solid #24A06B}
+.grid35{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:106px;gap:8px;margin-top:16px}
+.c35{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gc);border-radius:12px;padding:8px 11px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.c35.ok{background:#E6F4EC;border-color:#BFE3CD;border-left-color:var(--gc)}
+.c35 .nm{font-size:14px;font-weight:700;line-height:1.2}
+.c35 .sv{font-size:21px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+.c35 .sv small{font-size:12px;font-weight:500;color:var(--muted)}
+.c35 .st{font-size:11.5px;line-height:1.2;color:#A23A3A}
+.c35.ok .st{color:#1C7A52;font-weight:700}
+.g1{--gc:#15171C}.g2{--gc:#2F6FDB}.g3{--gc:#EE8A2A}.g4{--gc:#24A06B}.g5{--gc:#DD4B4B}.g6{--gc:#8A6FD1}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}
+}
+/* slide 6 baseline */
+.bl .ex{display:grid;grid-template-columns:1fr 18px 1fr 18px 1.1fr;align-items:stretch;margin-top:8px}
+.bl .eb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:3px;font-size:16px}
+.bl .eb b{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.bl .eb em{font-style:normal;font-weight:700}
+.bl .eb small{color:var(--muted);font-size:13.5px}
+.bl .eb .no,.bl .eb .ok{font-family:ui-monospace,Menlo,monospace;font-size:14px;padding-left:20px;position:relative}
+.bl .eb .no{color:var(--muted);text-decoration:line-through}
+.bl .eb .no::before{content:"✗";position:absolute;left:2px;color:var(--c1);text-decoration:none}
+.bl .eb .ok{font-weight:700}
+.bl .eb .ok::before{content:"✓";position:absolute;left:2px;color:var(--c0)}
+.bl .ea{align-self:center;justify-self:center;width:0;height:0;border-left:9px solid var(--ink);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.bl .eres{display:flex;align-items:center;gap:14px;margin-top:8px;background:var(--ink);color:#fff;border-radius:14px;padding:9px 16px;font-size:16px}
+.bl .eres b{background:var(--c3);border-radius:999px;padding:3px 12px;font-size:16px;white-space:nowrap}
+
+.bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:22px}
+.bl .sk{display:grid;grid-template-columns:repeat(3,1fr) 1.15fr;gap:10px;margin-top:8px}
+.bl .sk .card{padding:10px 14px;border-radius:14px;display:flex;align-items:center;gap:10px}
+.bl .sk b{font-size:30px;font-weight:800;line-height:1}
+.bl .sk span{font-size:14.5px;line-height:1.25;color:var(--muted)}
+.bl .sk .fm{background:var(--ink);color:#fff;border-color:var(--ink);justify-content:center;font-size:19px;font-weight:700}
+.bl .rl{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.bl .rr{display:grid;grid-template-columns:24px 250px 1fr 66px;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:18px}
+.bl .rr i{width:14px;height:14px;border-radius:50%;background:var(--sg)}
+.bl .rr code{font-family:ui-monospace,Menlo,monospace;font-size:15.5px;color:var(--muted)}
+.bl .rr b{font-weight:700}
+.bl .rr em{font-style:normal;text-align:right;color:var(--muted)}
+.bl .bnote{font-size:16.5px;color:var(--muted);margin-top:10px;line-height:1.4}
+.bl .mtr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.bl .mtr .card{padding:10px 14px;border-radius:14px}
+.bl .mtr .n{font-size:15px;font-weight:700;color:var(--muted)}
+.bl .mtr .v{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+.bl .mtr .z{display:inline-block;font-size:13.5px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:6px;color:#fff;background:var(--zc)}
+.bl .mtr .s{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.3}
+.bl .bari{font-size:16.5px;color:var(--muted);margin-top:8px}
+.bl .bh{white-space:nowrap;margin-top:12px!important;display:grid;grid-template-columns:190px 1fr 92px 120px;gap:10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.bl .bh span:nth-child(n+3){text-align:right}
+.bl .br{display:grid;grid-template-columns:190px 1fr 92px 120px;gap:10px;align-items:center;height:27px;font-size:16px}
+.bl .br .bb{height:18px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bl .br .bb i{display:block;height:100%;width:0;background:var(--sg);border-radius:6px;transition:width 1s var(--ease);transition-delay:calc(var(--d,0s) + .15s)}
+.bl .br.in .bb i{width:var(--w)}
+.bl .br .v,.bl .br .p{text-align:right}
+.bl .br .p{color:var(--muted)}
+.bl .gate{margin-top:14px;background:var(--ink);color:#fff;border-radius:16px;padding:14px 20px;font-size:19px;line-height:1.35}
+.bl .gate b{color:var(--c3)}
+/* slide 7 model usulan */
+.m7{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:22px}
+.m7 .mc{padding:18px 22px 16px;border-radius:20px;display:flex;flex-direction:column}
+.m7 .mc.win{border:2px solid var(--c2);box-shadow:0 10px 30px rgba(47,111,219,.12)}
+.m7 .rl{align-self:flex-start;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 11px}
+.m7 .nm{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:8px;line-height:1.1}
+.m7 .it{font-size:16px;line-height:1.35;margin-top:8px}
+.m7 .it b{display:block;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.m7 .ch{margin-top:6px;height:136px}
+.m7 .ch svg{width:100%;height:136px;overflow:visible}
+.m7 .ch text{font-family:inherit;font-size:12px;fill:var(--muted)}
+.m7 .ch .gl{stroke:var(--soft);stroke-width:1.2}
+.m7 .ch .sh{fill:var(--soft);opacity:.8}
+.m7 .ch .ln{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.m7 .ch .lg{font-size:12px;fill:var(--muted)}
+.m7 .sgb{display:flex;height:30px;border-radius:8px;overflow:hidden;margin-top:30px}
+.m7 .sgb i{display:block;height:100%}
+.m7 .segl{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+.m7 .segl span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sg);margin-right:6px;vertical-align:-1px}
+.m7 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.m7 .nums div{display:flex;flex-direction:column}
+.m7 .nums small{font-size:12.5px;color:var(--muted);font-weight:600}
+.m7 .nums b{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.m7 .mc.win .nums b:first-of-type{color:var(--c2)}
+.m7 .tm{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.m7 .tm li{font-size:15px;line-height:1.32;padding-left:16px;position:relative}
+.m7 .tm li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.m7dec{margin-top:14px;background:var(--ink);color:#fff;border-radius:16px;padding:13px 22px;font-size:19px;line-height:1.35}
+.m7dec b{color:#8FB4F5}
+/* slide 8 diagnosis */
+.d8{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;margin-top:20px}
+.d8 .lcard{padding:18px 22px 16px}
+.d8 .lt{font-size:20px;font-weight:700}
+.d8 .ll{display:flex;gap:18px;font-size:14.5px;color:var(--muted);margin-top:4px}
+.d8 .ll i{display:inline-block;width:20px;height:4px;border-radius:2px;vertical-align:4px;margin-right:6px}
+.d8 #lc8 svg{width:100%;height:auto;margin-top:4px;overflow:visible}
+.d8 #lc8 text{font-family:inherit;font-size:13px;fill:var(--muted)}
+.d8 #lc8 .zt{font-size:12.5px;font-weight:600}
+.d8 #lc8 .ln{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.d8 .pat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.d8 .pat div{border:1px solid var(--line);border-radius:14px;padding:9px 12px;background:var(--card);font-size:14px;line-height:1.3;color:var(--muted)}
+.d8 .pat b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
+.d8 .pat .on{border:2px solid var(--c3);background:#FDF3E8;color:var(--ink)}
+.d8 .pat .on b::after{content:" · pola kita";color:#B4541A;font-size:13px}
+.d8 .rs{display:flex;flex-direction:column;gap:12px}
+.d8 .rs .card{padding:14px 18px;border-radius:16px}
+.d8 .rs .t{font-size:18px;font-weight:700}
+.d8 .bv{display:grid;grid-template-columns:68px 1fr;gap:4px 10px;margin-top:8px;font-size:15.5px;line-height:1.3}
+.d8 .bv em{font-style:normal;font-weight:700}
+.d8 .bv .u{color:#B4541A}.d8 .bv .k{color:var(--c2)}.d8 .bv .v{color:var(--c1)}
+.d8 .st{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:8px;font-size:15.5px}
+.d8 .st b{font-weight:800;text-align:right}
+.d8dec{margin-top:16px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 20px;font-size:17.5px;line-height:1.4}
+.d8dec b{color:#F2B36B}
+/* slide 9 gabungan: tiga bukti struktur data */
+.b3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:28px}
+.b3 .bc{padding:22px 24px 22px;border-radius:20px;display:flex;flex-direction:column}
+.b3 .no{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
+.b3 .no span{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:16px}
+.b3 .q{font-size:16px;color:var(--muted);margin-top:4px;line-height:1.35}
+.b3 .bv{font-size:40px;font-weight:800;letter-spacing:-.02em;margin-top:10px;line-height:1.1}
+.b3 .bv small{font-size:15px;font-weight:600;color:var(--muted);margin-left:6px;letter-spacing:0}
+.b3 .ktune{padding:0;margin-top:4px}
+.b3 .ktune .kl{font-size:13.5px;margin-top:2px}
+.b3 .ktune svg{margin-top:2px}
+.b3 .ktune text{font-size:16px}
+.b3 #gapchart svg{margin:6px 0 2px}
+.b3 #gapchart text{font-size:15px}
+.b3 .ex{font-size:17px;line-height:1.4;margin-top:auto;padding-top:10px}
+.b3 .ub3{display:flex;flex-direction:column;gap:18px;margin-top:16px;position:relative}
+.b3 .u3 .lb{display:flex;justify-content:space-between;font-size:16px}
+.b3 .u3 .lb b{font-weight:800}
+.b3 .u3 .br{position:relative;height:24px;background:var(--soft);border-radius:7px;margin-top:4px}
+.b3 .u3 .br i{display:block;height:100%;width:0;border-radius:7px;background:var(--base);transition:width 1.1s var(--ease);transition-delay:var(--d,0s)}
+.b3 .u3.hl .br i{background:var(--c2)}
+.b3 .ub3.in .u3 .br i, .b3 .bc.in .u3 .br i{width:var(--w)}
+.b3 .u3 .br em{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--ink)}
+.b3 .u3 .br u{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--c1)}
+.b3 .ulg{display:flex;gap:16px;font-size:13.5px;color:var(--muted);margin-top:2px}
+.b3 .ulg i{display:inline-block;width:3px;height:14px;background:var(--ink);vertical-align:-2px;margin-right:6px}
+.b3 .ulg i.t{width:0;border-left:2px dashed var(--c1);background:none}
+.b3dec{margin-top:22px;background:var(--ink);color:#fff;border-radius:16px;padding:14px 24px;font-size:19px;line-height:1.4}
+.b3dec b{color:#F2B36B}
+/* slide 9 tiga solusi panduan */
+.s3x{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:26px}
+.s3x .sc{padding:22px 24px;border-radius:20px;display:flex;flex-direction:column}
+.s3x .no{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:800}
+.s3x .no span{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:17px}
+.s3x .tr3{font-size:16.5px;color:var(--muted);margin-top:6px;line-height:1.38;min-height:69px}
+.s3x .hb{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:14px}
+.s3x .rw{display:grid;grid-template-columns:178px 1fr 54px;gap:10px;align-items:center;font-size:15.5px;white-space:nowrap;margin-top:9px}
+.s3x .rw .bk{position:relative;height:20px;background:var(--soft);border-radius:6px}
+.s3x .rw .bk i{display:block;height:100%;width:0;border-radius:6px;background:var(--base);transition:width 1s var(--ease);transition-delay:var(--d,0s)}
+.s3x .rw.fin .bk i{background:var(--c2)}
+.s3x .sc.in .rw .bk i{width:var(--w)}
+.s3x .rw .bk em{position:absolute;top:-4px;bottom:-4px;left:68%;border-left:2px dashed var(--ink)}
+.s3x .rw b{font-weight:800;text-align:right}
+.s3x .rw.fin span{font-weight:700;color:var(--c2)}
+.s3x .hs{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:17px;line-height:1.38}
+.s3x .hs b{display:block;font-size:24px;font-weight:800;margin-bottom:2px}
+.s3dec{margin-top:18px;background:var(--ink);color:#fff;border-radius:16px;padding:14px 24px;font-size:19px;line-height:1.4}
+.s3dec b{color:#F2B36B}
+/* slide 10 alasan: data acak */
+.e10{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;margin-top:28px}
+.e10 .ca{padding:26px 30px;border-radius:20px}
+.e10 .t{font-size:22px;font-weight:800}
+.e10 .d{font-size:17px;color:var(--muted);margin-top:6px;line-height:1.4}
+.e10 .bb{margin-top:26px;display:flex;flex-direction:column;gap:22px}
+.e10 .b1 .lb{display:flex;justify-content:space-between;font-size:18px}
+.e10 .b1 .lb b{font-size:26px;font-weight:800}
+.e10 .b1 .tk{position:relative;height:34px;background:var(--soft);border-radius:9px;margin-top:6px}
+.e10 .b1 .tk i{display:block;height:100%;width:0;border-radius:9px;background:var(--base);transition:width 1.1s var(--ease);transition-delay:var(--d,0s)}
+.e10 .b1.us .tk i{background:var(--c2)}
+.e10 .ca.in .b1 .tk i{width:var(--w)}
+.e10 .b1 .tk u{position:absolute;top:-6px;bottom:-6px;left:70%;border-left:2px dashed var(--c1)}
+.e10 .ax{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:4px}
+.e10 .gp{margin-top:22px;background:#FDF3E8;border:2px solid var(--c3);border-radius:14px;padding:12px 18px;font-size:18px;line-height:1.4}
+.e10 .gp b{font-size:24px}
+.e10 .kp{display:flex;flex-direction:column;gap:28px;margin-top:26px}
+.e10 .kp div{display:grid;grid-template-columns:40px 1fr;gap:14px;font-size:21px;font-weight:700;line-height:1.35}
+.e10 .kp em{font-style:normal;width:40px;height:40px;font-size:19px;border-radius:50%;background:var(--c2);color:#fff;font-weight:800;display:grid;place-items:center}
+.e10 .kp small{display:block;font-size:17px;font-weight:400;color:var(--muted);margin-top:3px}
+.cad{display:inline-block;background:var(--muted);color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;letter-spacing:.08em;margin-left:10px;vertical-align:4px}
+/* slide 11 data uji */
+.u11{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:26px}
+.u11 .uc{padding:22px 24px;border-radius:20px;display:flex;flex-direction:column}
+.u11 .no{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;line-height:1.25}
+.u11 .no span{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:17px}
+.u11 .cr{font-size:16px;color:var(--muted);margin-top:6px;line-height:1.38;min-height:44px}
+.u11 .rw{display:grid;grid-template-columns:150px 1fr 66px;gap:10px;align-items:center;font-size:16px;margin-top:12px;white-space:nowrap}
+.u11 .rw .bk{position:relative;height:24px;background:var(--soft);border-radius:7px}
+.u11 .rw .bk i{display:block;height:100%;width:0;border-radius:7px;background:var(--base);transition:width 1s var(--ease);transition-delay:var(--d,0s)}
+.u11 .rw.km .bk i{background:var(--c2)}
+.u11 .rw.lo .bk i{background:var(--c3)}
+.u11 .uc.in .rw .bk i{width:var(--w)}
+.u11 .rw .bk em{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed var(--ink)}
+.u11 .rw b{font-weight:800;text-align:right}
+.u11 .rw.km span,.u11 .rw.km b{color:var(--c2);font-weight:800}
+.u11 .rw.lo b{color:#B4541A}
+.u11 .lg{font-size:14px;color:var(--muted);margin-top:8px}
+.u11 .sub{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:16px}
+.u11 .ans{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:16.5px;line-height:1.4}
+.u11 .ans b{display:block;font-size:24px;font-weight:800;margin-bottom:2px}
+.u11 .ans b.ya{color:#1F8A55}
+.u11 .ans b.hm{color:#B4541A}
+.u11dec{margin-top:18px;background:var(--ink);color:#fff;border-radius:16px;padding:14px 24px;font-size:19px;line-height:1.4}
+.u11dec b{color:#F2B36B}
+/* slide 12 profil klaster */
+#s8 .clu{grid-template-columns:640px 1fr;gap:36px;margin-top:20px}
+#s8 #scatter{width:640px;height:472px}
+#s8 .ccards{gap:10px}
+#s8 .cc{padding:12px 20px}
+#s8 .cc .n{font-size:22px}
+#s8 .cc .m{font-size:15.5px}
+#s8 .cc .bl12{font-size:15.5px;margin-top:3px}
+#s8 .cc .bl12 b{font-weight:800}
+#s8 .cc .act.in{max-height:52px;padding-top:6px;margin-top:8px}
+.p12dec{margin-top:14px;background:var(--ink);color:#fff;border-radius:16px;padding:13px 24px;font-size:19px;line-height:1.4}
+.p12dec b{color:#F2B36B}
+/* slide 13 penutup */
+.p13{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr) minmax(0,1.15fr);gap:24px;margin-top:28px}
+.p13 .pc{padding:24px 24px;border-radius:20px}
+.p13 .hd{font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.p13 .ks{display:flex;flex-direction:column;gap:20px;margin-top:18px}
+.p13 .k{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.p13 .k em{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center}
+.p13 .k b{display:block;font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.p13 .k span{display:block;font-size:16.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.p13 .et{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.p13 .et div{border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:16.5px;line-height:1.35;color:var(--muted)}
+.p13 .et b{display:block;font-size:18.5px;color:var(--ink);margin-bottom:2px}
+.p13 .ls{display:flex;flex-direction:column;gap:24px;margin-top:20px}
+.p13 .l{border-left:4px solid var(--c3);padding:2px 0 2px 14px}
+.p13 .l .m{font-size:17.5px;color:var(--muted);line-height:1.3}
+.p13 .l .m b{color:#B4541A}
+.p13 .l .s{font-size:21px;font-weight:700;line-height:1.3;margin-top:2px}
+.p13 .l .s::before{content:"→ ";color:var(--c2)}
+.p13dec{margin-top:22px;background:var(--ink);color:#fff;border-radius:16px;padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.p13dec span{font-size:19px;line-height:1.4}
+.p13dec span b{color:#F2B36B}
+.p13dec strong{font-size:30px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+/* slide 13 etika dan keterbatasan */
+.p13b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:40px}
+.p13b .pc{padding:32px 32px;border-radius:20px}
+.p13b .hd{font-size:15px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.p13b .et{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.p13b .et div{border:1px solid var(--line);border-radius:16px;padding:24px 22px;font-size:19px;line-height:1.4;color:var(--muted)}
+.p13b .et b{display:block;font-size:22px;color:var(--ink);margin-bottom:4px}
+.p13b .ls{display:flex;flex-direction:column;gap:34px;margin-top:28px}
+.p13b .l{border-left:4px solid var(--c3);padding:2px 0 2px 16px}
+.p13b .l .m{font-size:19.5px;color:var(--muted);line-height:1.3}
+.p13b .l .m b{color:#B4541A}
+.p13b .l .s{font-size:25px;font-weight:700;line-height:1.3;margin-top:3px}
+.p13b .l .s::before{content:"→ ";color:var(--c2)}
+/* slide 14 kesimpulan */
+.k14 h2{max-width:1300px}
+.k14 .top{display:grid;grid-template-columns:360px 1fr;gap:30px;align-items:center;margin-top:30px}
+.k14 .ya{font-size:150px;font-weight:900;letter-spacing:-.04em;line-height:.9;color:var(--c2)}
+.k14 .ya small{display:block;font-size:19px;font-weight:600;letter-spacing:0;color:var(--muted);line-height:1.35;margin-top:12px}
+.k14 .pf{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:0;align-items:stretch}
+.k14 .pf div{padding:24px 24px;border-radius:18px}
+.k14 .pf small{display:block;font-size:16.5px;color:var(--muted);font-weight:600}
+.k14 .pf b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;margin-top:4px;line-height:1.1}
+.k14 .pf span{display:block;font-size:16.5px;color:var(--muted);margin-top:4px;line-height:1.3}
+.k14 .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px}
+.k14 .sg div{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--sc);border-radius:16px;padding:18px 20px}
+.k14 .sg b{display:block;font-size:22px;font-weight:800}
+.k14 .sg i{display:block;font-style:normal;font-size:16px;color:var(--muted);margin-top:2px}
+.k14 .sg span{display:block;font-size:19px;font-weight:600;margin-top:8px;line-height:1.3}
+.k14dec{margin-top:32px;background:var(--ink);color:#fff;border-radius:16px;padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.k14dec span{font-size:19px;line-height:1.4}
+.k14dec span b{color:#F2B36B}
+.k14dec strong{font-size:32px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<div id="progress"></div>
+
+<!-- 1 JUDUL -->
+<section class="slide" id="s1">
+  <canvas id="km"></canvas>
+  <div class="wrap">
+    <div class="kicker anim">Proyek Pembelajaran Mesin</div>
+    <h1 style="margin-top:26px"><span class="anim" style="--d:.15s">Segmentasi Pelanggan</span><br><span class="anim" style="--d:.3s">Ritel Menggunakan</span><br><span class="anim hl" style="--d:.45s"><i>Clustering</i></span></h1>
+    <div class="sub anim" style="--d:.6s">Studi kasus data Online Retail II<br>(UCI Machine Learning Repository)</div>
+    <div class="chips anim" style="--d:.75s"><span><b>1.067.371</b> baris transaksi</span><span><b>5.942</b> pelanggan</span><span>RFM · <b>K&#8209;Means, k = 4</b></span></div>
+    <div class="who anim" style="--d:.9s">
+      <img src="logo.png" alt="" onerror="this.remove()">
+      <div class="mono" aria-hidden="true"><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c0)"></i><i style="background:var(--c1)"></i></div>
+      <div><b>Muh Fauzi Ramadhan Nugraha</b><span>D082261017 · Magister Teknik Informatika</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 BENTUK DATA -->
+<section class="slide" id="d2">
+  <div class="kicker anim">Data</div>
+  <h2 class="anim" style="--d:.1s">Data Online Retail II</h2>
+  <div class="stats">
+    <div class="stat anim" style="--d:.2s"><div class="v num"><span class="count" data-to="1067371">0</span></div><div class="l">baris transaksi</div></div>
+    <div class="stat anim" style="--d:.28s"><div class="v num"><span class="count" data-to="5942">0</span></div><div class="l">pelanggan grosir</div></div>
+    <div class="stat anim" style="--d:.36s"><div class="v num"><span class="count" data-to="2">0</span> thn</div><div class="l">Des 2009 sampai Des 2011</div></div>
+    <div class="stat anim" style="--d:.44s"><div class="v num"><span class="count" data-to="91">0</span>%</div><div class="l">pelanggan dari Inggris (UK)</div></div>
+  </div>
+  <div class="card dt" id="dtab">
+    <div class="r h anim" style="--d:.5s"><span class=""><b>Invoice</b><small>teks</small></span><span class=""><b>StockCode</b><small>teks</small></span><span class=""><b>Description</b><small>teks</small></span><span class="n"><b>Quantity</b><small>bilangan bulat</small></span><span class=""><b>InvoiceDate</b><small>tanggal-jam</small></span><span class="n"><b>Price</b><small>desimal (£)</small></span><span class="n k"><b>Customer ID<em class="key">kunci</em></b><small>bilangan</small></span><span class=""><b>Country</b><small>teks</small></span></div>
+      <div class="r grp anim" style="--d:0.55s"><span class="cd iv">489434</span><span class="cd">85048</span><span>15CM CHRISTMAS GLASS BALL 20 LIGHTS</span><span class="n">12</span><span class="cd">2009-12-01 07:45</span><span class="n">6,95</span><span class="n k cd">13085</span><span>United Kingdom</span></div>
+      <div class="r grp anim" style="--d:0.62s"><span class="cd iv">489434</span><span class="cd">79323P</span><span>PINK CHERRY LIGHTS</span><span class="n">12</span><span class="cd">2009-12-01 07:45</span><span class="n">6,75</span><span class="n k cd">13085</span><span>United Kingdom</span></div>
+      <div class="r grp anim" style="--d:0.69s"><span class="cd iv">489434</span><span class="cd">79323W</span><span>WHITE CHERRY LIGHTS</span><span class="n">12</span><span class="cd">2009-12-01 07:45</span><span class="n">6,75</span><span class="n k cd">13085</span><span>United Kingdom</span></div>
+      <div class="r  anim" style="--d:0.76s"><span class="cd iv">537065</span><span class="cd">21195</span><span>PINK HONEYCOMB PAPER BALL</span><span class="n">6</span><span class="cd">2010-12-05 11:57</span><span class="n">2,10</span><span class="n k cd">12567</span><span>France</span></div>
+      <div class="r bad odd anim" style="--d:0.83s"><span class="cd iv">536990</span><span class="cd neg">POST</span><span>POSTAGE</span><span class="n">1</span><span class="cd">2010-12-03 15:14</span><span class="n">28,00</span><span class="n k cd">12793</span><span>Portugal</span></div>
+      <div class="r bad anim" style="--d:0.90s"><span class="cd iv neg">C543663</span><span class="cd">22846</span><span>BREAD BIN DINER STYLE RED</span><span class="n neg">−1</span><span class="cd">2011-02-11 10:50</span><span class="n">16,95</span><span class="n k cd">18118</span><span>United Kingdom</span></div>
+      <div class="r miss anim" style="--d:0.97s"><span class="cd iv">549023</span><span class="cd">22281</span><span>EASTER TREE YELLOW BIRDS</span><span class="n">1</span><span class="cd">2011-04-05 16:27</span><span class="n">12,46</span><span class="n k na">kosong</span><span>United Kingdom</span></div>
+  </div>
+  <div class="notes">
+    <span class="chip c-grp anim" style="--d:1.40s"><b>1 baris = 1 produk dalam 1 faktur</b>, jadi faktur 489434 muncul di 8 baris untuk 8 produk</span>
+    <span class="chip c-bad anim" style="--d:2.40s"><b>Invoice berawalan C</b> = faktur retur, Quantity negatif</span>
+    <span class="chip c-bad anim" style="--d:2.40s"><b>StockCode POST</b> = ongkos kirim, bukan produk</span>
+    <span class="chip c-miss anim" style="--d:3.40s"><b>Customer ID</b> = kunci pelanggan, kosong pada 22,8% baris</span>
+  </div>
+  <div class="foot"><span>Data: UCI Online Retail II (Chen, 2019)</span><span class="pg"></span></div>
+</section>
+
+<!-- 2 MASALAH -->
+<section class="slide" id="s2">
+  <div class="kicker anim">Analisis data dan rumusan masalah</div>
+  <h2 class="anim" style="--d:.1s">Dari Hasil Analisis Data ke Rumusan Masalah</h2>
+  <div class="use-head anim" style="--d:.2s">Hasil analisis data: yang ditemukan di data</div>
+  <div class="eda">
+    <div class="card ef anim pop" style="--d:0.30s;--ac:#8A8F98"><div class="t">Duplikat antar-sheet</div><div class="v num"><span class="count" data-to="22523">0</span></div><div class="l">1–9 Des 2010 tercatat di kedua sheet</div></div>
+    <div class="card ef anim pop" style="--d:0.38s;--ac:#8A8F98"><div class="t">Duplikat persis</div><div class="v num"><span class="count" data-to="11812">0</span></div><div class="l">baris yang sama tercatat dua kali</div></div>
+    <div class="card ef anim pop" style="--d:0.46s;--ac:#D9822B"><div class="t">Customer ID kosong</div><div class="v num"><span class="count" data-to="243007">0</span></div><div class="l">22,8% baris tanpa pelanggan</div></div>
+    <div class="card ef anim pop" style="--d:0.54s;--ac:#DD4B4B"><div class="t">Faktur retur</div><div class="v num"><span class="count" data-to="19494">0</span></div><div class="l">awalan C; 44% pelanggan pernah retur</div></div>
+    <div class="card ef anim pop" style="--d:0.62s;--ac:#8E5BD0"><div class="t">Price ≤ 0</div><div class="v num"><span class="count" data-to="6207">0</span></div><div class="l">harga nol atau negatif</div></div>
+    <div class="card ef anim pop" style="--d:0.70s;--ac:#8E5BD0"><div class="t">Kode non-produk</div><div class="v num"><span class="count" data-to="5913">0</span></div><div class="l">ongkos kirim (POST), biaya, penyesuaian</div></div>
+  </div>
+  <div class="edanote anim" style="--d:.8s">Jumlah baris pada data mentah. Transaksi terbesar (80.995 unit, £168.469,60) dibatalkan lewat retur 12 menit kemudian.</div>
+  <div class="why anim" style="--d:1.50s"><b>Mengapa penting:</b> tanpa segmentasi, promosi yang sama dikirim ke semua pelanggan, sehingga anggaran ikut terpakai untuk pelanggan yang tetap belanja walaupun tidak diberi diskon.</div>
+  <div class="ukd">
+    <div class="card uk anim pop" style="--d:2.25s"><span class="ic" style="background:var(--c2)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.8 6.5-5.8s6.5 2.2 6.5 5.8"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.4c2.6 0 4.5 1.7 4.5 4.6"/></svg></span><div><div class="t">Pengguna</div><div class="d">Tim pemasaran toko</div></div></div>
+    <div class="card uk anim pop" style="--d:2.35s"><span class="ic" style="background:var(--c0)"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><div><div class="t">Keputusan</div><div class="d">Promosi yang sesuai untuk tiap kelompok pelanggan</div></div></div>
+    <div class="card uk anim pop" style="--d:2.45s"><span class="ic" style="background:var(--c1)"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><div><div class="t">Kesalahan termahal</div><div class="d">Segmen tidak terpisah jelas, atau berubah saat model dilatih ulang</div></div></div>
+  </div>
+  <div class="question anim pop" style="--d:3.10s">
+    <div class="mark">?</div>
+    <div class="q">Apakah <i>clustering</i> pada fitur RFM menghasilkan segmen pelanggan yang lebih terpisah dan lebih stabil daripada aturan RFM manual, sehingga dapat digunakan untuk menyusun tindakan pemasaran per segmen?</div>
+  </div>
+  <div class="foot"><span>Data: UCI Online Retail II (Chen, 2019)</span><span class="pg"></span></div>
+</section>
+
+<!-- 4 METRIK PENILAIAN -->
+<section class="slide" id="m3">
+  <div class="kicker anim">Metrik penilaian</div>
+  <h2 class="anim" style="--d:.1s">Metrik Penilaian: Alasan, Target, dan Cara Membacanya</h2>
+  <div class="mtg">
+    <div class="card mt anim pop" style="--d:0.30s">
+      <span class="role" style="background:var(--ink)">Metrik utama</span>
+      <div class="nm">Silhouette</div>
+      <div class="fm">s(i) = (b − a) / max(a, b) · rentang −1 sampai 1</div>
+      <div class="it"><b>Mengukur</b>Seberapa dekat pelanggan dengan kelompoknya sendiri (a) dibandingkan kelompok terdekat lain (b)</div>
+      <div class="it"><b>Alasan dipilih</b>Disarankan panduan untuk tugas tanpa label: “silhouette + interpretasi”</div>
+      <div class="it"><b>Cara membaca</b></div>
+      <div class="sc"><div class="tk"><em style="left:0%">0</em><em style="left:25%">0,25</em><em style="left:50%">0,50</em><em style="left:70%">0,70</em><em style="left:100%">1</em></div><div class="bar"><i style="width:25%;background:#DAD7CF"></i><i style="width:25%;background:#F2B36B"></i><i style="width:20%;background:#A9D9BD"></i><i style="width:30%;background:#2E9E6A"></i></div><div class="zn"><span style="width:25%">tanpa struktur</span><span style="width:25%">lemah</span><span style="width:20%">wajar</span><span style="width:30%">kuat</span></div></div>
+      <div class="src">Skala: Kaufman &amp; Rousseeuw (1990)</div>
+      <div class="tgt"><b>Target:</b> tanpa ambang tetap; dipilih yang tertinggi di antara kandidat dengan ARI ≥ 0,8, dan harus di atas baseline aturan RFM</div>
+    </div>
+    <div class="card mt anim pop" style="--d:0.75s">
+      <span class="role" style="background:var(--c2)">Pendukung · stabilitas</span>
+      <div class="nm">ARI</div>
+      <div class="fm"><i>Adjusted Rand Index</i> · 0 = mirip acak, 1 = identik</div>
+      <div class="it"><b>Mengukur</b>Kemiripan segmen model penuh dengan segmen hasil latih ulang pada 20 sub-sampel 80% data, dikoreksi untuk kebetulan</div>
+      <div class="it"><b>Alasan dipilih</b>Kesalahan termahal: segmen berubah saat model dilatih ulang; panduan meminta uji stabilitas pada beberapa seed dan sub-sampel</div>
+      <div class="it"><b>Cara membaca</b></div>
+      <div class="sc"><div class="tk"><em style="left:0%">0,50</em><em style="left:30%">0,65</em><em style="left:60%">0,80</em><em style="left:80%">0,90</em><em style="left:100%">1</em></div><div class="bar"><i style="width:30%;background:#DAD7CF"></i><i style="width:30%;background:#F2B36B"></i><i style="width:20%;background:#A9D9BD"></i><i style="width:20%;background:#2E9E6A"></i><b class="tg" style="left:60%"><span>target</span></b></div><div class="zn"><span style="width:30%">buruk</span><span style="width:30%">sedang</span><span style="width:20%">baik</span><span style="width:20%">sangat baik</span></div></div>
+      <div class="src">Skala: Steinley (2004), sumbu mulai 0,5; ARI: Hubert &amp; Arabie (1985)</div>
+      <div class="tgt"><b>Target:</b> ARI rata-rata ≥ 0,8 (batas “baik”); di bawahnya segmentasi dianggap gagal</div>
+    </div>
+    <div class="card mt anim pop" style="--d:1.20s">
+      <span class="role" style="background:var(--c0)">Pelengkap · interpretasi</span>
+      <div class="nm">Profil klaster</div>
+      <div class="fm">median R, F, M dan % pelanggan yang belanja lagi dalam 6 bulan berikutnya</div>
+      <div class="it"><b>Mengukur</b>Ciri tiap klaster: kapan terakhir belanja, seberapa sering, seberapa besar, dan berapa yang kembali belanja</div>
+      <div class="it"><b>Alasan dipilih</b>Bagian kedua saran panduan, yakni “silhouette + interpretasi”: dasar memberi nama dan usulan aksi per klaster</div>
+      <div class="it"><b>Cara membaca</b>Urutan % belanja lagi harus masuk akal dengan nama klaster. Contoh baseline: Pelanggan andalan 85%, Lama tidak kembali 22%</div>
+      <div class="tgt"><b>Target:</b> tidak ada; tidak digunakan untuk memilih model</div>
+    </div>
+  </div>
+  <div class="mtx anim" style="--d:1.80s"><b>Pendukung lain:</b> Davies–Bouldin (Davies &amp; Bouldin, 1979), makin kecil makin terpisah, tanpa target</div>
+  <div class="foot"><span>Metrik dan kriteria gagal ditetapkan sebelum model lanjutan dilatih (notebook 2.4 dan 6.2)</span><span class="pg"></span></div>
+</section>
+
+
+<!-- 5 PRAPROSES DAN VALIDASI -->
+<section class="slide" id="s3">
+  <div class="kicker anim">Praproses dan validasi</div>
+  <h2 class="anim" style="--d:.1s">Praproses Data dan Skema Validasi</h2>
+  <div class="pv">
+    <div class="pvc">
+      <div class="pvh anim" style="--d:.2s"><span>1</span>Praproses</div>
+      <div class="pvs anim" style="--d:.25s">Pembersihan baris transaksi</div>
+      <div class="funnel" id="funnel"></div>
+      <div class="funnel-total anim" style="--d:1.15s">Hasil <b class="num">776.596</b> baris jual bersih, <b class="num">5.852</b> pelanggan</div>
+      <div class="pvs anim" style="--d:1.3s">Ringkas per pelanggan (jendela 12 bulan)</div>
+      <div class="rfm3">
+        <div class="card anim pop" style="--d:1.4s"><b style="color:var(--c2)">R</b><span>hari sejak belanja terakhir</span></div>
+        <div class="card anim pop" style="--d:1.5s"><b style="color:var(--c3)">F</b><span>jumlah faktur unik</span></div>
+        <div class="card anim pop" style="--d:1.6s"><b style="color:var(--c0)">M</b><span>penjualan − retur (£)</span></div>
+      </div>
+      <div class="pvs anim" style="--d:1.75s">Transformasi di dalam <code>Pipeline</code></div>
+      <div class="pipe2 anim" style="--d:1.85s"><span>log1p</span><i></i><span>StandardScaler</span><i></i><span class="k">K-Means</span><em>outlier tidak dibuang, diredam log1p</em></div>
+    </div>
+    <div class="pvc">
+      <div class="pvh anim" style="--d:2.2s"><span>2</span>Validasi berbasis waktu</div>
+      <div class="pvt">
+        <div class="pvln anim" style="--d:2.35s"><div class="pvnm">Latih<small>4.224 pelanggan</small></div><div class="pvtr"><i class="f" style="left:0;width:49.4%">fitur 12 bln</i><i class="h" style="left:49.4%;width:24.6%">hasil 6 bln</i></div></div>
+        <div class="pvln anim" style="--d:2.6s"><div class="pvnm">Uji<small>4.316 pelanggan</small></div><div class="pvtr"><i class="u" style="left:24.6%;width:49.4%">fitur 12 bln</i><i class="h" style="left:74%;width:26%">hasil 6 bln</i></div></div>
+        <div class="pvax anim" style="--d:2.35s"><div class="tk" style="left:0"><span>Des 2009</span></div><div class="tk" style="left:24.6%"><span>Jun 2010</span></div><div class="tk c" style="left:49.4%"><span>Des 2010</span></div><div class="tk c" style="left:74%"><span>Jun 2011</span></div><div class="tk" style="left:100%"><span>Des 2011</span></div></div>
+      </div>
+      <div class="pvnote anim" style="--d:2.9s"><i style="background:var(--c3)"></i>Hasil 6 bulan (belanja lagi atau tidak) hanya untuk membaca klaster, bukan input model</div>
+      <div class="pvs anim" style="--d:3.05s">Pencegahan kebocoran</div>
+      <ul class="pvl">
+        <li class="anim" style="--d:3.15s">Fitur hanya dari transaksi sebelum titik potong</li>
+        <li class="anim" style="--d:3.25s">log1p dan StandardScaler di-<i>fit</i> hanya pada data latih</li>
+        <li class="anim" style="--d:3.35s">Data uji disimpan, dihapus dari memori, dibuka sekali di evaluasi akhir</li>
+      </ul>
+      <div class="pvs anim" style="--d:3.5s">Stabilitas</div>
+      <div class="pvx anim" style="--d:3.6s">20 sub-sampel 80% data latih dan 10 seed, sesuai panduan untuk data tanpa label</div>
+    </div>
+  </div>
+  <div class="foot"><span>Angka merah: jumlah baris yang dihapus pada langkah tersebut · titik potong latih 1 Des 2010, uji 1 Jun 2011</span><span class="pg"></span></div>
+</section>
+
+
+
+<!-- 6 BASELINE -->
+<section class="slide" id="bl6">
+  <div class="kicker anim">Baseline</div>
+  <h2 class="anim" style="--d:.1s">Baseline: Segmentasi RFM Berbasis Aturan</h2>
+  <div class="bl pv">
+    <div class="pvc">
+      <div class="pvh anim" style="--d:.2s"><span>1</span>Cara membentuk segmen</div>
+      <div class="pvs anim" style="--d:.3s">Skor kuantil 1–5 per kolom</div>
+      <div class="sk">
+        <div class="card anim pop" style="--d:.4s"><b style="color:var(--c2)">R</b><span>dibalik: makin baru, skor makin tinggi</span></div>
+        <div class="card anim pop" style="--d:.47s"><b style="color:var(--c3)">F</b><span>makin sering, skor makin tinggi</span></div>
+        <div class="card anim pop" style="--d:.54s"><b style="color:var(--c0)">M</b><span>makin besar, skor makin tinggi</span></div>
+        <div class="card fm anim pop" style="--d:.61s">FM = (F + M) / 2</div>
+      </div>
+      <div class="pvs anim" style="--d:.65s">Aturan if-else, dicek dari atas</div>
+      <div class="rl">
+        <div class="rr anim" style="--d:0.75s;--sg:var(--c0)"><i></i><code>R ≥ 4 dan FM ≥ 4</code><b>Pelanggan andalan</b><em class="num">891</em></div>
+        <div class="rr anim" style="--d:0.87s;--sg:#8B6FD6"><i></i><code>R ≥ 4 dan FM &lt; 3</code><b>Pendatang baru</b><em class="num">460</em></div>
+        <div class="rr anim" style="--d:0.99s;--sg:var(--c3)"><i></i><code>R ≤ 2 dan FM ≥ 3</code><b>Mulai menjauh</b><em class="num">587</em></div>
+        <div class="rr anim" style="--d:1.11s;--sg:var(--c1)"><i></i><code>R ≤ 2</code><b>Lama tidak kembali</b><em class="num">1.103</em></div>
+        <div class="rr anim" style="--d:1.23s;--sg:var(--c2)"><i></i><code>FM ≥ 3</code><b>Pelanggan rutin</b><em class="num">821</em></div>
+        <div class="rr anim" style="--d:1.35s;--sg:var(--base)"><i></i><code>sisanya</code><b>Pembeli sesekali</b><em class="num">362</em></div>
+      </div>
+      <p class="bnote anim" style="--d:1.5s">Tanpa pelatihan model: batas kuantil diambil dari data latih, aturan ditulis manual.</p>
+    </div>
+    <div class="pvc">
+      <div class="pvh anim" style="--d:1.8s"><span>2</span>Contoh pelanggan dan hasil</div>
+      <div class="pvs anim" style="--d:1.9s">Pelanggan 15798 (data latih)</div>
+      <div class="ex">
+        <div class="eb anim" style="--d:2s"><b>Data 12 bulan</b><span>Recency <em class="num">118 hari</em></span><span>Frequency <em class="num">3 faktur</em></span><span>Monetary <em class="num">£1.535</em></span></div>
+        <i class="ea anim" style="--d:2.1s"></i>
+        <div class="eb anim" style="--d:2.2s"><b>Skor kuantil</b><span>R <em class="num">2</em> <small>(64–167 hari)</small></span><span>F <em class="num">3</em> · M <em class="num">4</em></span><span>FM = (3 + 4) / 2 = <em class="num">3,5</em></span></div>
+        <i class="ea anim" style="--d:2.3s"></i>
+        <div class="eb anim" style="--d:2.4s"><b>Cek aturan</b><span class="no">R ≥ 4 dan FM ≥ 4</span><span class="no">R ≥ 4 dan FM &lt; 3</span><span class="ok">R ≤ 2 dan FM ≥ 3</span></div>
+      </div>
+      <div class="eres anim" style="--d:2.55s"><b>Mulai menjauh</b><span>Hasil 6 bulan berikutnya: tidak belanja lagi</span></div>
+      <div class="mtr">
+        <div class="card anim pop" style="--d:2.7s;--zc:var(--c1)"><div class="n">Silhouette</div><div class="v num">0,172</div><span class="z">tanpa struktur (≤ 0,25)</span><div class="s">batas bawah untuk model lanjutan</div></div>
+        <div class="card anim pop" style="--d:2.78s;--zc:var(--muted)"><div class="n">Davies–Bouldin</div><div class="v num">1,428</div><span class="z">makin kecil makin baik</span><div class="s">K-Means final 0,978</div></div>
+        <div class="card anim pop" style="--d:2.86s;--zc:var(--muted)"><div class="n">ARI</div><div class="v num">–</div><span class="z">tidak dihitung</span><div class="s">aturan selalu memberi hasil yang sama</div></div>
+      </div>
+      <div class="bh anim" style="--d:2.95s"><span>Belanja lagi dalam 6 bulan</span><span></span><span>Beli lagi</span><span>Porsi belanja</span></div>
+      <div class="br anim" style="--d:3.00s;--sg:var(--c0);--w:85.4%"><span>Pelanggan andalan</span><div class="bb"><i></i></div><span class="v num">85,4%</span><span class="p num">63,3%</span></div>
+      <div class="br anim" style="--d:3.08s;--sg:var(--c2);--w:57.9%"><span>Pelanggan rutin</span><div class="bb"><i></i></div><span class="v num">57,9%</span><span class="p num">15,8%</span></div>
+      <div class="br anim" style="--d:3.16s;--sg:var(--c3);--w:48.4%"><span>Mulai menjauh</span><div class="bb"><i></i></div><span class="v num">48,4%</span><span class="p num">13,1%</span></div>
+      <div class="br anim" style="--d:3.24s;--sg:#8B6FD6;--w:35.2%"><span>Pendatang baru</span><div class="bb"><i></i></div><span class="v num">35,2%</span><span class="p num">2,0%</span></div>
+      <div class="br anim" style="--d:3.32s;--sg:var(--base);--w:33.1%"><span>Pembeli sesekali</span><div class="bb"><i></i></div><span class="v num">33,1%</span><span class="p num">1,6%</span></div>
+      <div class="br anim" style="--d:3.40s;--sg:var(--c1);--w:21.8%"><span>Lama tidak kembali</span><div class="bb"><i></i></div><span class="v num">21,8%</span><span class="p num">4,1%</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Data latih 4.224 pelanggan · metrik di ruang log1p + StandardScaler yang sama untuk semua model · skala silhouette: Kaufman &amp; Rousseeuw (1990) · NB 5.2–5.4</span><span class="pg"></span></div>
+</section>
+
+<!-- 7 MODEL USULAN -->
+<section class="slide" id="s6">
+  <div class="kicker anim">Pemodelan</div>
+  <h2 class="anim" style="--d:.1s">Model yang Diusulkan dan Hasil Percobaannya</h2>
+  <div class="m7">
+    <div class="card mc anim pop" style="--d:.25s">
+      <span class="rl" style="background:var(--base)">Baseline</span>
+      <div class="nm">Aturan RFM</div>
+      <div class="it"><b>Cara kerja</b>Skor kuantil 1–5 untuk R, F, M, lalu enam aturan if-else (slide 6)</div>
+      <div class="it"><b>Yang dicoba</b>1 konfigurasi, tanpa <i>tuning</i></div>
+      <div class="ch"><div class="sgb"><i style="width:26.1%;background:var(--c1)"></i><i style="width:21.1%;background:var(--c0)"></i><i style="width:19.4%;background:var(--c2)"></i><i style="width:13.9%;background:var(--c3)"></i><i style="width:10.9%;background:#8B6FD6"></i><i style="width:8.6%;background:var(--base)"></i></div><div class="segl"><span style="--sg:var(--c1)">Lama tidak kembali 26,1%</span><span style="--sg:var(--c0)">Pelanggan andalan 21,1%</span><span style="--sg:var(--c2)">Pelanggan rutin 19,4%</span><span style="--sg:var(--c3)">Mulai menjauh 13,9%</span><span style="--sg:#8B6FD6">Pendatang baru 10,9%</span><span style="--sg:var(--base)">Pembeli sesekali 8,6%</span></div></div>
+      <div class="nums"><div><small>Silhouette</small><b class="num">0,172</b></div><div><small>ARI</small><b class="num">–</b></div><div><small>Davies–Bouldin</small><b class="num">1,428</b></div></div>
+      <ul class="tm"><li>Mudah dibaca, tetapi batas kuantil memotong sebaran data</li><li>Silhouette masuk kategori tanpa struktur (≤ 0,25)</li></ul>
+    </div>
+    <div class="card mc anim pop" style="--d:.9s">
+      <span class="rl" style="background:var(--muted)">Model lanjutan 1</span>
+      <div class="nm">Gaussian Mixture</div>
+      <div class="it"><b>Cara kerja</b>Tiap klaster dianggap sebaran normal; pelanggan masuk ke klaster dengan peluang terbesar</div>
+      <div class="it"><b>Yang dicoba</b>k = 2–10 × kovarians <i>full</i> dan <i>diag</i> = 18 konfigurasi</div>
+      <div class="ch" id="ch7g"></div>
+      <div class="nums"><div><small>Silhouette</small><b class="num">0,258</b></div><div><small>ARI</small><b class="num">0,980</b></div><div><small>Davies–Bouldin</small><b class="num">1,283</b></div></div>
+      <ul class="tm"><li>Terbaik: <i>diag</i>, k = 3; paling stabil dari ketiganya</li><li>Mulai k = 4 silhouette turun ke 0,17 atau lebih rendah</li></ul>
+    </div>
+    <div class="card mc win anim pop" style="--d:1.55s">
+      <span class="rl" style="background:var(--c2)">Model lanjutan 2 · final</span>
+      <div class="nm">K-Means</div>
+      <div class="it"><b>Cara kerja</b>Pusat klaster digeser berulang sampai tiap pelanggan masuk ke pusat terdekat</div>
+      <div class="it"><b>Yang dicoba</b>Pengaturan Chen dkk. (min-max, k = 3–5), lalu log1p, k = 2–10 = 12 konfigurasi</div>
+      <div class="ch" id="ch7k"></div>
+      <div class="nums"><div><small>Silhouette</small><b class="num">0,340</b></div><div><small>ARI</small><b class="num">0,955</b></div><div><small>Davies–Bouldin</small><b class="num">0,978</b></div></div>
+      <ul class="tm"><li>Terbaik: k = 4; pengaturan Chen dkk. tanpa log hanya 0,133</li><li>k = 2 tertinggi (0,414) tetapi dikecualikan; k = 9 ARI 0,613</li></ul>
+    </div>
+  </div>
+  <div class="m7dec anim" style="--d:2.3s">Aturan 6.2 (k ≥ 3, ARI ≥ 0,8, silhouette di atas baseline 0,172): GMM dan K-Means sama-sama lolos, dan <b>K-Means k = 4</b> dipilih karena silhouette-nya tertinggi.</div>
+  <div class="foot"><span>Silhouette dan ARI: rata-rata 20 sub-sampel 80% data latih · titik kosong = ARI &lt; 0,8 · area abu-abu = k &lt; 3 · notebook 5.4, 6.3–6.7</span><span class="pg"></span></div>
+</section>
+
+<!-- 8 DIAGNOSIS -->
+<section class="slide" id="s7">
+  <div class="kicker anim">Diagnosis</div>
+  <h2 class="anim" style="--d:.1s">Diagnosis: <i>Learning Curve</i> dan Bias–Varians</h2>
+  <div class="d8">
+    <div>
+      <div class="card lcard anim" style="--d:.25s">
+        <div class="lt">Silhouette terhadap porsi data latih</div>
+        <div class="ll"><span><i style="background:var(--c2)"></i>data yang digunakan untuk melatih</span><span><i style="background:repeating-linear-gradient(90deg,var(--c3) 0 7px,transparent 7px 11px)"></i>sisa data latih (tidak digunakan untuk melatih)</span></div>
+        <div id="lc8"></div>
+      </div>
+      <div class="pat">
+        <div class="on anim pop" style="--d:1.3s"><b>Underfitting</b>Kedua kurva rendah dan bertemu; tambah data tidak membantu</div>
+        <div class="anim pop" style="--d:1.4s"><b>Overfitting</b>Celah lebar yang tidak menutup</div>
+        <div class="anim pop" style="--d:1.5s"><b>Seimbang</b>Kedua kurva tinggi, celah kecil</div>
+      </div>
+    </div>
+    <div class="rs">
+      <div class="card anim pop" style="--d:1.8s">
+        <div class="t">Bias–varians lewat k</div>
+        <div class="bv">
+          <em class="u">k = 2</em><span>Silhouette 0,414, tetapi hanya memisahkan aktif dan tidak aktif (bias)</span>
+          <em class="k">k = 4</em><span>Silhouette 0,340, ARI 0,955 (dipilih)</span>
+          <em class="v">k ≥ 7</em><span>ARI turun ke 0,853, lalu 0,613 pada k = 9 (varians)</span>
+        </div>
+      </div>
+      <div class="card anim pop" style="--d:2.0s">
+        <div class="t">Stabilitas model final</div>
+        <div class="st">
+          <span>ARI 20 sub-sampel 80%</span><b class="num">0,955</b>
+          <span>ARI terhadap model final, 10% → 90% data</span><b class="num">0,83 → 0,98</b>
+          <span>ARI antar 10 seed</span><b class="num">0,997</b>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="d8dec anim" style="--d:2.4s">Tindakan panduan untuk <b>underfitting</b> ada tiga, yakni model lebih kompleks, fitur lebih baik, dan tambah data. Ketiganya dicoba di slide 9.</div>
+  <div class="foot"><span>Silhouette: rata-rata 5 ulangan per porsi · zona: Kaufman &amp; Rousseeuw (1990) · pola learning curve dari panduan Tahap 6 · notebook 7.1–7.3</span><span class="pg"></span></div>
+</section>
+
+<!-- 9 TIGA SOLUSI PANDUAN -->
+<section class="slide" id="sl9">
+  <div class="kicker anim">Evaluasi</div>
+  <h2 class="anim" style="--d:.1s">Tiga Solusi untuk <i>Underfitting</i> dan Hasilnya</h2>
+  <div class="s3x">
+    <div class="card sc anim pop" style="--d:.25s">
+      <div class="no"><span>1</span>Model lebih kompleks</div>
+      <div class="tr3">15 cara: <i>tuning</i> K-Means, GMM, hierarki, spectral, HDBSCAN, dan lainnya</div>
+      <div class="hb">Silhouette lima terbaik</div>
+      <div class="rw fin"><span>K-Means (final)</span><div class="bk"><i style="--w:68.0%;--d:0.50s"></i><em></em></div><b class="num">0,340</b></div><div class="rw"><span>K-Means, init acak</span><div class="bk"><i style="--w:68.0%;--d:0.58s"></i><em></em></div><b class="num">0,340</b></div><div class="rw"><span>GMM spherical</span><div class="bk"><i style="--w:66.6%;--d:0.66s"></i><em></em></div><b class="num">0,333</b></div><div class="rw"><span>GMM tied</span><div class="bk"><i style="--w:66.2%;--d:0.74s"></i><em></em></div><b class="num">0,331</b></div><div class="rw"><span>Bisecting K-Means</span><div class="bk"><i style="--w:54.4%;--d:0.82s"></i><em></em></div><b class="num">0,272</b></div>
+      <div class="hs"><b>Tidak naik</b>Tertinggi tetap 0,340. Yang lebih tinggi (0,36–0,38) menaruh hampir semua pelanggan di satu klaster atau membuang 27% pelanggan.</div>
+    </div>
+    <div class="card sc anim pop" style="--d:.85s">
+      <div class="no"><span>2</span>Fitur lebih baik</div>
+      <div class="tr3">10 cara: transformasi lain, PCA, gabungan fitur, skor kuantil, tambahan fitur lama pelanggan</div>
+      <div class="hb">Silhouette lima terbaik</div>
+      <div class="rw fin"><span>K-Means (final)</span><div class="bk"><i style="--w:68.0%;--d:1.10s"></i><em></em></div><b class="num">0,340</b></div><div class="rw"><span>PCA 2 komponen</span><div class="bk"><i style="--w:68.0%;--d:1.18s"></i><em></em></div><b class="num">0,340</b></div><div class="rw"><span>R + nilai belanja</span><div class="bk"><i style="--w:66.2%;--d:1.26s"></i><em></em></div><b class="num">0,331</b></div><div class="rw"><span>Yeo-Johnson</span><div class="bk"><i style="--w:63.2%;--d:1.34s"></i><em></em></div><b class="num">0,316</b></div><div class="rw"><span>RFM + lama</span><div class="bk"><i style="--w:57.6%;--d:1.42s"></i><em></em></div><b class="num">0,288</b></div>
+      <div class="hs"><b>Tidak naik</b>PCA sama dengan model final, karena labelnya hampir sama. Fitur lain justru turun.</div>
+    </div>
+    <div class="card sc anim pop" style="--d:1.45s">
+      <div class="no"><span>3</span>Tambah data</div>
+      <div class="tr3">Model dilatih ulang dengan 10 ribu sampai 385 ribu baris transaksi (sampel acak)</div>
+      <div class="hb">Silhouette per jumlah baris</div>
+      <div class="rw"><span>10 ribu baris</span><div class="bk"><i style="--w:64.6%;--d:1.70s"></i><em></em></div><b class="num">0,323</b></div><div class="rw"><span>50 ribu baris</span><div class="bk"><i style="--w:65.8%;--d:1.78s"></i><em></em></div><b class="num">0,329</b></div><div class="rw"><span>100 ribu baris</span><div class="bk"><i style="--w:66.6%;--d:1.86s"></i><em></em></div><b class="num">0,333</b></div><div class="rw"><span>300 ribu baris</span><div class="bk"><i style="--w:68.0%;--d:1.94s"></i><em></em></div><b class="num">0,340</b></div><div class="rw fin"><span>385 ribu (final)</span><div class="bk"><i style="--w:68.0%;--d:2.02s"></i><em></em></div><b class="num">0,340</b></div>
+      <div class="hs"><b>Naik sedikit lalu datar</b>0,32 menjadi 0,34, lalu berhenti. Model final sudah menggunakan semua baris.</div>
+    </div>
+  </div>
+  <div class="s3dec anim" style="--d:2.2s">Ketiga solusi tidak membawa silhouette melewati <b>0,340</b>. Enam cara lain membuang sebagian pelanggan, sehingga tidak digunakan.</div>
+  <div class="foot"><span>Garis putus-putus = 0,340 · semua silhouette diukur di ruang log1p RFM yang sama dengan model final · rincian 31 cara di slide cadangan · notebook 7.5–7.6</span><span class="pg"></span></div>
+</section>
+
+<!-- 10 ALASAN: DATA ACAK -->
+<section class="slide" id="e1">
+  <div class="kicker anim">Evaluasi</div>
+  <h2 class="anim" style="--d:.1s">Kenapa Tidak Naik? Datanya Tidak Berkelompok Tegas</h2>
+  <div class="e10">
+    <div class="card ca anim pop" style="--d:.25s">
+      <div class="t">Uji dengan data acak</div>
+      <div class="d">Tiap kolom R, F, M diacak terpisah, sehingga kelompok asli pasti hilang. Data acak ini lalu dikelompokkan dengan K-Means k = 4 yang sama.</div>
+      <div class="bb">
+        <div class="b1"><div class="lb"><span>Data acak (tanpa kelompok)</span><b class="num">0,262</b></div><div class="tk"><i style="--w:26.2%;--d:.7s"></i><u></u></div></div>
+        <div class="b1 us"><div class="lb"><span>Data pelanggan kita</span><b class="num">0,340</b></div><div class="tk"><i style="--w:34%;--d:.9s"></i><u></u></div></div>
+        <div class="ax"><span>0</span><span style="margin-left:auto;margin-right:calc(30% - 40px);color:#B4541A">kategori kuat ≥ 0,7</span><span>1</span></div>
+      </div>
+      <div class="gp anim" style="--d:1.5s">Selisihnya hanya <b>0,078</b>. Data tanpa kelompok pun sudah mendapat 0,262, jadi sebagian besar angka 0,340 bukan berasal dari kelompok nyata.</div>
+    </div>
+    <div class="card ca anim pop" style="--d:1.9s">
+      <div class="t">Keputusan</div>
+      <div class="kp">
+        <div><em>1</em><span>Silhouette kategori kuat (≥ 0,7) tidak realistis untuk data ini<small>Pelanggan tersebar bersambung, bukan berkumpul di beberapa titik</small></span></div>
+        <div><em>2</em><span>K-Means k = 4 tetap digunakan<small>Stabil saat dilatih ulang (ARI 0,955) dan hasilnya sama di 10 seed (0,997)</small></span></div>
+        <div><em>3</em><span>Nilai model dilihat dari kegunaannya<small>Apakah segmen tetap berlaku di data uji dan berbeda perilakunya (slide 11–12)</small></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Data latih log1p RFM · data acak: kolom diacak terpisah, rata-rata k = 2–10 selisih 0,03–0,17 · notebook 7.4</span><span class="pg"></span></div>
+</section>
+
+<!-- 11 DATA UJI -->
+<section class="slide" id="s9">
+  <div class="kicker anim">Evaluasi</div>
+  <h2 class="anim" style="--d:.1s">Data Uji: Apakah Model Berlaku di Periode Baru?</h2>
+  <div class="u11">
+    <div class="card uc anim pop" style="--d:.25s">
+      <div class="no"><span>1</span>Segmen tetap terpisah?</div>
+      <div class="cr">Silhouette 4.316 pelanggan uji; model dan ambang kuantil dari data latih</div>
+      <div class="rw "><span>Aturan RFM</span><div class="bk"><i style="--w:43.4%;--d:0.50s"></i></div><b class="num">0,217</b></div><div class="rw km"><span>K-Means</span><div class="bk"><i style="--w:75.2%;--d:0.62s"></i></div><b class="num">0,376</b></div>
+      <div class="sub">Pembanding</div>
+      <div class="rw "><span>K-Means, data latih</span><div class="bk"><i style="--w:68.0%;--d:0.74s"></i></div><b class="num">0,340</b></div>
+      <div class="ans"><b class="ya">Ya</b>Silhouette tidak turun (0,340 → 0,376) dan tetap jauh di atas aturan RFM. Davies–Bouldin juga lebih baik (0,925 vs 1,390).</div>
+    </div>
+    <div class="card uc anim pop" style="--d:.85s">
+      <div class="no"><span>2</span>Menebak siapa yang belanja lagi?</div>
+      <div class="cr">Klaster dengan mayoritas pembeli ulang ditebak "belanja lagi"</div>
+      <div class="rw "><span>Tebakan mayoritas</span><div class="bk"><i style="--w:58.1%;--d:1.10s"></i></div><b class="num">58,1%</b></div><div class="rw "><span>Aturan RFM</span><div class="bk"><i style="--w:63.6%;--d:1.20s"></i></div><b class="num">63,6%</b></div><div class="rw km"><span>K-Means</span><div class="bk"><i style="--w:67.2%;--d:1.30s"></i></div><b class="num">67,2%</b></div>
+      <div class="sub">Pembeli ulang yang terdeteksi</div>
+      <div class="rw "><span>Aturan RFM</span><div class="bk"><i style="--w:44.2%;--d:1.40s"></i></div><b class="num">44,2%</b></div><div class="rw km"><span>K-Means</span><div class="bk"><i style="--w:60.4%;--d:1.50s"></i></div><b class="num">60,4%</b></div>
+      <div class="ans"><b class="ya">Sedikit lebih baik</b>K-Means menemukan 60% pembeli ulang, aturan RFM hanya 44%. Angka ini untuk membaca segmen, bukan memilih model.</div>
+    </div>
+    <div class="card uc anim pop" style="--d:1.45s">
+      <div class="no"><span>3</span>Adil dan tahan waktu?</div>
+      <div class="cr">Silhouette per wilayah, lalu label model final dibandingkan dengan model yang dilatih ulang di data uji</div>
+      <div class="rw km"><span>Inggris (3.951)</span><div class="bk"><i style="--w:76.0%;--d:1.70s"></i></div><b class="num">0,380</b></div><div class="rw km"><span>Luar Inggris (365)</span><div class="bk"><i style="--w:67.2%;--d:1.80s"></i></div><b class="num">0,336</b></div>
+      <div class="sub">Garis putus-putus = target ARI 0,8</div>
+      <div class="rw lo"><span>ARI latih ulang</span><div class="bk"><i style="--w:73.2%;--d:1.90s"></i><em style="left:80%"></em></div><b class="num">0,732</b></div>
+      <div class="ans"><b class="hm">Adil, tetapi bergeser</b>Selisih wilayah kecil. ARI 0,732 di bawah 0,8 karena batas segmen bergeser antar-musim.</div>
+    </div>
+  </div>
+  <div class="u11dec anim" style="--d:2.2s">Model final dipertahankan tanpa <i>tuning</i> ulang. Keterbatasannya: segmen bergeser antar-musim, sehingga model perlu <b>dilatih ulang tiap kuartal</b>.</div>
+  <div class="foot"><span>Data uji: foto pelanggan 1 Juni 2011 · tebakan mayoritas = semua pelanggan ditebak kelas terbanyak · notebook 8.2–8.4, 9.5</span><span class="pg"></span></div>
+</section>
+
+<!-- 12 PROFIL KLASTER -->
+<section class="slide" id="s8">
+  <div class="kicker anim">Hasil</div>
+  <h2 class="anim" style="--d:.1s" id="h8">Empat Segmen Pelanggan dan Usulan Tindakan</h2>
+  <div class="clu">
+    <svg id="scatter" class="anim col" style="--d:.2s" viewBox="0 0 760 560"></svg>
+    <div class="ccards">
+      <div class="cc anim left" style="--d:0s"><span class="dot" style="background:var(--c2)"></span><div><div class="n">Pelanggan andalan</div><div class="m">709 pelanggan · 8 hari · 10 faktur · £3.531</div><div class="bl12">Belanja lagi 6 bulan: latih <b>91%</b> · uji <b>96%</b></div></div><div class="share"><b>64%</b><span>dari belanja</span></div><div class="act anim">Usulan: Layanan prioritas dan harga khusus grosir</div></div>
+      <div class="cc anim left" style="--d:.12s"><span class="dot" style="background:var(--c3)"></span><div><div class="n">Pelanggan rutin</div><div class="m">1.176 pelanggan · 58 hari · 4 faktur · £1.294</div><div class="bl12">Belanja lagi 6 bulan: latih <b>56%</b> · uji <b>71%</b></div></div><div class="share"><b>24%</b><span>dari belanja</span></div><div class="act anim">Usulan: Pengingat pesan ulang sebelum 2 bulan</div></div>
+      <div class="cc anim left" style="--d:.24s"><span class="dot" style="background:var(--c0)"></span><div><div class="n">Pendatang baru</div><div class="m">837 pelanggan · 12 hari · 2 faktur · £522</div><div class="bl12">Belanja lagi 6 bulan: latih <b>44%</b> · uji <b>69%</b></div></div><div class="share"><b>7%</b><span>dari belanja</span></div><div class="act anim">Usulan: Penawaran untuk pembelian kedua</div></div>
+      <div class="cc anim left" style="--d:.36s"><span class="dot" style="background:var(--c1)"></span><div><div class="n">Lama tidak kembali</div><div class="m">1.502 pelanggan · 163 hari · 1 faktur · £259</div><div class="bl12">Belanja lagi 6 bulan: latih <b>24%</b> · uji <b>36%</b></div></div><div class="share"><b>6%</b><span>dari belanja</span></div><div class="act anim">Usulan: Satu kali email reaktivasi berbiaya rendah</div></div>
+    </div>
+  </div>
+  <div class="p12dec anim" style="--d:1.6s"><b>17% pelanggan</b> (andalan) menyumbang <b>64% belanja</b>, dan urutan belanja lagi antarsegmen tetap sama di data uji.</div>
+  <div class="foot"><span>Hari, faktur, dan belanja: median data latih · persen kanan: porsi belanja data latih · sumbu grafik dalam skala log · notebook 9.1–9.4</span><span class="pg"></span></div>
+</section>
+
+<!-- 13 ETIKA DAN KETERBATASAN -->
+<section class="slide" id="s10">
+  <div class="kicker anim">Penutup</div>
+  <h2 class="anim" style="--d:.1s">Etika dan Keterbatasan</h2>
+  <div class="p13b">
+    <div class="card pc anim" style="--d:.2s"><div class="hd">Empat pertanyaan etis</div><div class="et"><div class="anim pop" style="--d:0.35s"><b>Beda kelompok</b>Silhouette UK 0,380, luar UK 0,336; luar UK hanya 365 pelanggan</div><div class="anim pop" style="--d:0.45s"><b>Yang dirugikan</b>Pendatang baru yang ditebak tidak belanja bisa kehilangan penawaran</div><div class="anim pop" style="--d:0.55s"><b>Fitur sensitif</b>Hanya RFM; negara tidak digunakan</div><div class="anim pop" style="--d:0.65s"><b>Penggunaan</b>Alat bantu; keputusan promosi tetap di tim pemasaran</div></div></div>
+    <div class="card pc anim" style="--d:.8s"><div class="hd">Keterbatasan → saran</div><div class="ls"><div class="l anim left" style="--d:1.00s"><div class="m">Hanya 3 fitur, struktur kelompok <b>tipis</b></div><div class="s">Tambah fitur kategori produk</div></div><div class="l anim left" style="--d:1.12s"><div class="m">Segmen bergeser antar-musim (<b>ARI 0,732</b>)</div><div class="s">Latih ulang model tiap kuartal</div></div><div class="l anim left" style="--d:1.24s"><div class="m"><b>91%</b> pelanggan berasal dari UK</div><div class="s">Pantau kinerja per wilayah</div></div><div class="l anim left" style="--d:1.36s"><div class="m">Efek promosi per segmen <b>belum diukur</b></div><div class="s">Uji A/B promosi per segmen</div></div></div></div>
+  </div>
+  <div class="foot"><span>Angka wilayah dari notebook 9.5 · ARI latih ulang dari notebook 8.4</span><span class="pg"></span></div>
+</section>
+
+<!-- 14 KESIMPULAN -->
+<section class="slide k14" id="k14">
+  <div class="kicker anim">Kesimpulan</div>
+  <h2 class="anim" style="--d:.1s">Bisakah Model Membantu Tim Pemasaran Memilih Promosi untuk Tiap Kelompok Pelanggan?</h2>
+  <div class="top">
+    <div class="ya anim pop" style="--d:.5s">Ya.<small>K-Means k = 4 membagi pelanggan menjadi empat segmen yang dapat ditindaklanjuti</small></div>
+    <div class="pf"><div class="card anim pop" style="--d:0.90s"><small>Lebih baik dari aturan manual</small><b class="num">0,376</b><span>silhouette data uji; aturan RFM 0,217</span></div><div class="card anim pop" style="--d:1.05s"><small>Stabil saat dilatih ulang</small><b class="num">ARI 0,955</b><span>nama segmen tetap konsisten</span></div><div class="card anim pop" style="--d:1.20s"><small>Berlaku di periode baru</small><b class="num">Urutan sama</b><span>belanja lagi per segmen di data uji</span></div></div>
+  </div>
+  <div class="sg"><div class="anim pop" style="--sc:var(--c2);--d:1.60s"><b>Pelanggan andalan</b><i>17% pelanggan · 64% belanja</i><span>Layanan prioritas dan harga khusus grosir</span></div><div class="anim pop" style="--sc:var(--c3);--d:1.72s"><b>Pelanggan rutin</b><i>28% pelanggan · 24% belanja</i><span>Pengingat pesan ulang sebelum 2 bulan</span></div><div class="anim pop" style="--sc:var(--c0);--d:1.84s"><b>Pendatang baru</b><i>20% pelanggan · 7% belanja</i><span>Penawaran untuk pembelian kedua</span></div><div class="anim pop" style="--sc:var(--c1);--d:1.96s"><b>Lama tidak kembali</b><i>36% pelanggan · 6% belanja</i><span>Satu kali email reaktivasi berbiaya rendah</span></div></div>
+  <div class="k14dec anim" style="--d:2.3s"><span>Silhouette 0,34 <b>bukan kegagalan model</b>: pelanggan memang tersebar bersambung, bukan berkumpul di beberapa titik.</span><strong>Terima kasih</strong></div>
+  <div class="foot"><span>Muh Fauzi Ramadhan Nugraha · D082261017</span><span class="pg"></span></div>
+</section>
+
+<!-- CADANGAN 1: 35 CARA -->
+<section class="slide" id="g35">
+  <div class="kicker anim">Evaluasi<span class="cad">CADANGAN</span></div>
+  <h2 class="anim" style="--d:.1s">Seluruh 31 Cara yang Diuji</h2>
+  <div class="leg35 anim" style="--d:.12s"><span class="chip g1"><i></i>Tuning K-Means · <b>2</b></span><span class="chip g2"><i></i>Transformasi · <b>4</b></span><span class="chip g3"><i></i>Fitur · <b>6</b></span><span class="chip g4"><i></i>Pemilihan data · <b>6</b></span><span class="chip g5"><i></i>Algoritma lain · <b>13</b></span><span class="chip okc"><i></i>lolos aturan pemilihan · <b>13</b></span></div>
+  <div class="grid35">
+    <div class="c35 g1 ok anim pop" style="--d:0.150s"><span class="nm">K-Means final (k-means++)</span><span class="sv num">0,340<small>acak 0,262</small></span><span class="st">lolos aturan</span></div><div class="c35 g1 ok anim pop" style="--d:0.175s"><span class="nm">K-Means init acak ×200</span><span class="sv num">0,340<small>acak 0,263</small></span><span class="st">lolos aturan</span></div><div class="c35 g2 ok anim pop" style="--d:0.200s"><span class="nm">Yeo-Johnson</span><span class="sv num">0,342<small>acak 0,257</small></span><span class="st">lolos aturan · ruang 3 fitur 0,316</span></div><div class="c35 g2 ok anim pop" style="--d:0.225s"><span class="nm">Quantile transform</span><span class="sv num">0,495<small>acak 0,404</small></span><span class="st">lolos aturan · ruang 3 fitur 0,239</span></div><div class="c35 g2 anim pop" style="--d:0.250s"><span class="nm">Tanpa log (Standard)</span><span class="sv num">0,607<small>acak 0,580</small></span><span class="st">74% di satu klaster · setara data acak</span></div><div class="c35 g2 anim pop" style="--d:0.275s"><span class="nm">Tanpa log (MinMax)</span><span class="sv num">0,538<small>acak 0,545</small></span><span class="st">setara data acak · di bawah baseline</span></div><div class="c35 g3 ok anim pop" style="--d:0.300s"><span class="nm">R + nilai (F, M digabung)</span><span class="sv num">0,383<small>acak 0,351</small></span><span class="st">lolos aturan · ruang 3 fitur 0,331</span></div><div class="c35 g3 ok anim pop" style="--d:0.325s"><span class="nm">PCA 2 komponen</span><span class="sv num">0,385<small>acak 0,346</small></span><span class="st">lolos aturan · ruang 3 fitur 0,340</span></div><div class="c35 g3 anim pop" style="--d:0.350s"><span class="nm">R, F, nilai per faktur</span><span class="sv num">0,260<small>acak 0,255</small></span><span class="st">setara data acak</span></div><div class="c35 g3 ok anim pop" style="--d:0.375s"><span class="nm">RFM + lama pelanggan</span><span class="sv num">0,336<small>acak 0,218</small></span><span class="st">lolos aturan · ruang 3 fitur 0,288</span></div><div class="c35 g3 ok anim pop" style="--d:0.400s"><span class="nm">Skor kuantil 1–5</span><span class="sv num">0,385<small>acak 0,283</small></span><span class="st">lolos aturan · ruang 3 fitur 0,286</span></div><div class="c35 g3 ok anim pop" style="--d:0.425s"><span class="nm">t-SNE lalu K-Means</span><span class="sv num">0,455<small>acak 0,398</small></span><span class="st">lolos aturan · ruang 3 fitur 0,180</span></div><div class="c35 g4 anim pop" style="--d:0.450s"><span class="nm">Buang IQR, tanpa log</span><span class="sv num">0,414<small>acak 0,405</small></span><span class="st">hanya 85% pelanggan · setara data acak</span></div><div class="c35 g4 anim pop" style="--d:0.475s"><span class="nm">Buang IQR, dengan log1p</span><span class="sv num">0,325<small>acak 0,269</small></span><span class="st">hanya 85% pelanggan</span></div><div class="c35 g4 anim pop" style="--d:0.500s"><span class="nm">Ambil tengah P5–P95</span><span class="sv num">0,333<small>acak 0,262</small></span><span class="st">hanya 81% pelanggan</span></div><div class="c35 g4 anim pop" style="--d:0.525s"><span class="nm">Ambil tengah P25–P75</span><span class="sv num">0,264<small>acak 0,255</small></span><span class="st">hanya 26% pelanggan · setara data acak · tidak stabil</span></div><div class="c35 g4 anim pop" style="--d:0.550s"><span class="nm">Grosir > P99 dipisah</span><span class="sv num">0,339<small>acak 0,262</small></span><span class="st">hanya 99% pelanggan</span></div><div class="c35 g4 anim pop" style="--d:0.575s"><span class="nm">Tanpa pelanggan F = 1</span><span class="sv num">0,311<small>acak 0,264</small></span><span class="st">hanya 67% pelanggan</span></div><div class="c35 g5 ok anim pop" style="--d:0.600s"><span class="nm">GMM spherical</span><span class="sv num">0,333<small>acak 0,251</small></span><span class="st">lolos aturan</span></div><div class="c35 g5 anim pop" style="--d:0.625s"><span class="nm">GMM diag</span><span class="sv num">0,168<small>acak 0,074</small></span><span class="st">di bawah baseline</span></div><div class="c35 g5 ok anim pop" style="--d:0.650s"><span class="nm">GMM tied</span><span class="sv num">0,331<small>acak 0,250</small></span><span class="st">lolos aturan</span></div><div class="c35 g5 anim pop" style="--d:0.675s"><span class="nm">GMM full</span><span class="sv num">0,163<small>acak 0,076</small></span><span class="st">di bawah baseline</span></div><div class="c35 g5 ok anim pop" style="--d:0.700s"><span class="nm">Bisecting K-Means</span><span class="sv num">0,272<small>acak 0,225</small></span><span class="st">lolos aturan</span></div><div class="c35 g5 anim pop" style="--d:0.725s"><span class="nm">Agglomerative ward</span><span class="sv num">0,286<small>acak 0,188</small></span><span class="st">tidak stabil</span></div><div class="c35 g5 anim pop" style="--d:0.750s"><span class="nm">Agglomerative average</span><span class="sv num">0,378<small>acak 0,311</small></span><span class="st">99% di satu klaster · tidak stabil</span></div><div class="c35 g5 anim pop" style="--d:0.775s"><span class="nm">Agglomerative complete</span><span class="sv num">0,247<small>acak 0,110</small></span><span class="st">tidak stabil</span></div><div class="c35 g5 ok anim pop" style="--d:0.800s"><span class="nm">Spectral (graf kNN)</span><span class="sv num">0,172<small>acak 0,044</small></span><span class="st">lolos aturan</span></div><div class="c35 g5 anim pop" style="--d:0.825s"><span class="nm">BIRCH</span><span class="sv num">0,254<small>acak 0,198</small></span><span class="st">tidak stabil</span></div><div class="c35 g5 anim pop" style="--d:0.850s"><span class="nm">Mean Shift</span><span class="sv num">0,379<small>acak 0,295</small></span><span class="st">89% di satu klaster</span></div><div class="c35 g5 anim pop" style="--d:0.875s"><span class="nm">HDBSCAN</span><span class="sv num">0,360<small>acak 0,225</small></span><span class="st">hanya 73% pelanggan · k < 3</span></div><div class="c35 g5 anim pop" style="--d:0.900s"><span class="nm">Affinity Propagation</span><span class="sv num">0,255<small>acak 0,223</small></span><span class="st">tidak stabil</span></div>
+  </div>
+  <div class="foot"><span>Angka besar: silhouette data latih · kecil: data acak, cara sama · lolos: k ≥ 3, ARI ≥ 0,8, ruang 3 fitur &gt; 0,172, semua pelanggan, tanpa masalah · NB 7.5</span><span class="pg"></span></div>
+</section>
+
+<!-- CADANGAN 2: UKURAN DATA -->
+<section class="slide" id="u10">
+  <div class="kicker anim">Evaluasi<span class="cad">CADANGAN</span></div>
+  <h2 class="anim" style="--d:.1s">Uji Ukuran Data</h2>
+  <div class="ev">
+    <div class="card ktune anim" style="--d:.2s" id="ukchart"></div>
+    <div class="evside">
+      <div class="card anim">
+        <div class="t">Data lebih sedikit tidak menolong</div>
+        <div class="s" style="margin-top:10px">Sampel acak 10 ribu baris: silhouette 0,323, selisih dari data acak hanya 0,046.</div>
+      </div>
+      <div class="verdict anim">Batas silhouette berasal dari data, bukan dari model. Segmentasi ini termasuk jenis <b>reproducible</b> (Dolnicar dkk., 2018): klasternya tidak terpisah tegas, tetapi stabil (ARI 0,955, antar-seed 0,997).</div>
+    </div>
+  </div>
+  <div class="foot"><span>Rata-rata 5 sampel acak per ukuran · data acak: kolom diacak terpisah · notebook 7.6</span><span class="pg"></span></div>
+</section>
+
+</div></div>
+<div id="hint">← → atau klik untuk pindah · F untuk layar penuh</div>
+
+<script>
+const PTS = [[4.997, 5.015, 1], [4.234, 6.756, 3], [3.85, 5.684, 1], [3.555, 6.98, 3], [1.792, 8.297, 2], [3.045, 5.836, 0], [0.0, 7.913, 2], [4.787, 5.381, 1], [5.352, 7.06, 3], [1.609, 7.254, 2], [1.946, 7.509, 0], [3.045, 6.285, 0], [4.836, 5.553, 1], [4.575, 6.783, 3], [3.85, 4.511, 1], [3.584, 5.332, 1], [4.043, 5.727, 1], [1.099, 7.24, 2], [3.784, 6.686, 3], [2.079, 7.625, 2], [4.078, 7.685, 3], [1.609, 7.57, 2], [5.278, 6.578, 1], [3.638, 6.555, 3], [3.871, 7.624, 3], [3.584, 7.881, 2], [4.382, 7.232, 3], [2.485, 5.695, 0], [2.833, 6.725, 3], [4.86, 5.039, 1], [4.454, 8.258, 3], [4.043, 7.111, 3], [4.22, 7.326, 3], [3.296, 6.309, 0], [4.489, 5.705, 3], [2.079, 7.982, 2], [3.045, 7.921, 2], [3.045, 7.296, 3], [4.174, 7.836, 3], [1.792, 8.28, 2], [1.792, 6.302, 0], [5.727, 6.049, 1], [4.331, 6.145, 1], [5.529, 7.036, 3], [4.419, 7.479, 3], [5.081, 6.284, 1], [4.19, 6.259, 3], [3.871, 5.98, 1], [4.585, 6.684, 3], [4.635, 5.833, 1], [5.328, 6.568, 1], [5.858, 5.827, 1], [2.197, 8.418, 2], [1.946, 8.243, 2], [5.707, 5.859, 1], [5.176, 4.735, 1], [5.384, 5.996, 1], [4.29, 7.143, 3], [5.878, 5.193, 1], [4.127, 6.518, 3], [3.178, 7.442, 3], [3.892, 6.896, 3], [0.0, 5.048, 0], [3.091, 7.87, 2], [2.197, 7.603, 2], [4.263, 7.209, 3], [2.303, 6.848, 0], [5.659, 5.874, 1], [0.0, 8.808, 2], [3.738, 7.555, 3], [5.323, 7.656, 3], [5.242, 5.318, 1], [4.007, 6.298, 3], [2.485, 5.59, 0], [5.412, 3.67, 1], [5.844, 5.777, 1], [4.025, 5.954, 3], [5.037, 6.005, 1], [1.946, 7.023, 0], [4.654, 7.4, 3], [2.079, 7.415, 2], [0.693, 5.735, 0], [2.565, 8.171, 2], [4.86, 7.605, 2], [4.159, 6.58, 3], [2.197, 6.942, 0], [4.043, 5.247, 1], [0.0, 10.385, 2], [3.989, 7.418, 3], [1.099, 6.268, 0], [2.079, 7.51, 0], [2.079, 5.963, 0], [3.807, 6.696, 3], [1.946, 8.197, 2], [4.644, 5.578, 1], [2.833, 5.355, 0], [3.135, 6.745, 0], [4.5, 5.956, 3], [5.753, 4.972, 1], [4.934, 4.548, 1], [3.807, 7.773, 3], [3.738, 6.541, 0], [3.584, 8.281, 3], [4.19, 7.173, 3], [2.639, 5.65, 0], [1.946, 7.474, 2], [4.143, 5.36, 1], [5.153, 6.759, 3], [1.099, 7.679, 2], [5.124, 6.8, 1], [4.127, 6.364, 1], [3.761, 6.946, 3], [2.565, 8.618, 2], [5.38, 5.086, 1], [2.303, 7.887, 2], [4.844, 6.725, 1], [3.434, 8.943, 2], [5.442, 7.518, 3], [3.526, 4.564, 1], [4.585, 5.413, 1], [5.707, 6.305, 1], [3.178, 7.629, 3], [2.639, 6.782, 0], [3.584, 8.241, 3], [5.746, 7.386, 1], [4.043, 5.441, 1], [4.111, 6.597, 3], [2.708, 6.818, 3], [3.932, 6.808, 3], [3.638, 6.594, 3], [5.659, 5.935, 1], [5.652, 5.076, 1], [4.595, 7.28, 3], [5.866, 5.751, 1], [4.159, 6.792, 3], [5.724, 5.148, 1], [4.263, 5.917, 1], [4.111, 6.017, 1], [1.609, 6.705, 0], [2.303, 5.099, 0], [4.078, 6.377, 3], [2.708, 6.745, 0], [2.485, 4.81, 0], [1.609, 6.054, 0], [4.762, 6.51, 3], [1.099, 3.959, 0], [2.833, 5.234, 0], [3.434, 7.619, 2], [2.996, 7.518, 3], [3.85, 9.396, 3], [3.178, 7.156, 3], [4.331, 5.672, 1], [4.263, 4.682, 1], [2.833, 6.129, 0], [5.288, 6.081, 1], [4.431, 6.342, 1], [4.248, 7.748, 3], [5.342, 5.525, 1], [2.639, 7.222, 3], [2.639, 6.889, 0], [4.407, 5.948, 1], [3.258, 6.307, 0], [2.944, 6.148, 0], [5.438, 4.948, 1], [5.694, 4.68, 1], [3.611, 5.134, 1], [5.714, 5.74, 1], [2.485, 8.136, 2], [0.693, 5.553, 0], [4.89, 3.766, 1], [0.693, 5.403, 0], [3.784, 7.251, 3], [1.099, 8.681, 2], [4.796, 6.31, 1], [2.944, 7.734, 3], [4.344, 4.043, 1], [5.576, 5.445, 1], [5.384, 5.631, 1], [3.401, 8.121, 3], [5.864, 5.065, 1], [2.303, 7.057, 0], [2.639, 7.098, 0], [2.996, 6.189, 0], [2.996, 8.539, 2], [4.745, 4.546, 1], [2.639, 8.016, 2], [5.883, 5.255, 1], [4.234, 6.849, 3], [0.0, 7.638, 2], [0.693, 7.903, 2], [5.468, 6.433, 1], [5.352, 5.992, 1], [4.248, 5.176, 1], [5.591, 5.822, 1], [2.303, 7.156, 0], [2.639, 8.198, 2], [4.331, 6.609, 3], [4.159, 8.01, 3], [5.7, 5.537, 1], [0.693, 7.851, 2], [5.313, 9.996, 2], [4.174, 8.118, 3], [4.277, 4.914, 1], [3.091, 7.195, 0], [5.412, 7.027, 3], [3.611, 6.911, 3], [3.761, 7.521, 3], [3.932, 4.513, 1], [5.318, 4.798, 1], [5.635, 5.869, 1], [5.182, 6.364, 1], [4.143, 7.501, 3], [5.257, 6.446, 1], [4.331, 8.033, 3], [3.332, 7.791, 2], [4.06, 7.605, 3], [4.078, 5.721, 1], [2.944, 7.169, 3], [5.595, 6.393, 1], [3.526, 10.694, 2], [3.784, 7.651, 3], [1.946, 7.559, 2], [4.86, 6.59, 3], [1.609, 6.876, 0], [2.639, 7.518, 2], [2.303, 7.475, 2], [3.367, 6.037, 0], [5.521, 5.306, 1], [5.153, 7.347, 3], [5.004, 5.904, 1], [5.412, 6.582, 1], [3.584, 6.211, 0], [4.605, 6.287, 1], [2.565, 8.277, 2], [2.708, 6.06, 0], [2.833, 5.823, 0], [2.996, 6.044, 0], [2.079, 5.778, 0], [3.784, 7.819, 3], [4.682, 6.049, 1], [4.263, 6.922, 1], [3.401, 8.88, 2], [5.389, 5.468, 1], [4.828, 7.467, 3], [5.153, 3.687, 1], [3.989, 6.011, 1], [3.714, 6.545, 0], [3.689, 8.185, 3], [4.174, 5.802, 1], [3.689, 5.957, 1], [1.792, 9.273, 2], [5.056, 5.532, 1], [5.62, 5.607, 1], [5.897, 5.374, 1], [1.609, 8.898, 2], [4.317, 5.955, 1], [3.332, 4.745, 1], [3.258, 5.823, 0], [3.401, 6.257, 0], [4.331, 6.326, 1], [2.708, 5.867, 0], [5.407, 5.711, 1], [3.526, 7.242, 3], [4.511, 7.58, 3], [4.007, 7.289, 3], [5.338, 7.375, 3], [3.714, 7.127, 3], [3.526, 7.376, 3], [5.13, 6.296, 1], [3.912, 6.648, 3], [2.996, 5.31, 0], [5.182, 4.99, 1], [5.037, 4.335, 1], [3.689, 5.195, 1], [3.091, 6.035, 0], [2.079, 5.349, 0], [5.257, 6.84, 3], [1.946, 5.027, 0], [5.464, 6.507, 1], [2.833, 9.299, 2], [0.0, 7.706, 2], [2.485, 6.782, 0], [4.277, 8.012, 3], [3.434, 6.849, 3], [4.06, 6.96, 3], [4.543, 6.744, 3], [5.142, 6.5, 1], [4.718, 5.956, 1], [3.689, 6.292, 3], [5.595, 6.457, 1], [4.511, 6.571, 1], [2.833, 7.743, 2], [3.434, 7.084, 0], [2.996, 8.829, 2], [5.533, 5.408, 1], [4.06, 7.393, 3], [3.296, 4.139, 1], [3.555, 6.808, 3], [2.197, 6.68, 0], [3.784, 6.341, 1], [1.099, 7.754, 2], [1.792, 8.436, 2], [3.296, 8.526, 3], [3.258, 7.69, 3], [5.124, 4.854, 1], [5.05, 5.563, 1], [3.497, 5.846, 1], [5.05, 7.329, 3], [2.944, 7.074, 3], [5.864, 6.071, 1], [3.871, 8.349, 2], [5.553, 7.194, 3], [4.934, 4.388, 1], [2.944, 8.299, 2], [3.045, 6.712, 0], [2.996, 8.594, 2], [5.308, 6.25, 1], [2.303, 6.415, 0], [3.638, 6.509, 3], [0.693, 7.47, 2], [1.946, 7.91, 2], [5.724, 6.369, 1], [3.611, 5.835, 0], [1.609, 6.671, 0], [1.609, 7.3, 2], [3.989, 6.578, 3], [4.419, 7.601, 3], [5.852, 6.214, 1], [2.565, 6.202, 0], [4.431, 7.229, 3], [5.638, 5.045, 1], [4.454, 6.712, 3], [4.111, 6.673, 3], [2.197, 7.312, 2], [5.323, 5.21, 1], [0.0, 8.478, 2], [3.135, 7.147, 3], [3.85, 6.451, 3], [4.127, 6.352, 3], [2.303, 8.117, 2], [5.338, 5.154, 1], [4.796, 8.067, 3], [4.127, 6.731, 3], [4.369, 5.456, 1], [3.178, 5.716, 0], [2.303, 8.015, 2], [3.989, 6.596, 3], [5.733, 6.068, 1], [3.296, 6.236, 3], [5.733, 6.299, 1], [2.708, 7.554, 3], [3.738, 5.445, 1], [3.584, 5.985, 1], [2.079, 8.893, 2], [3.045, 5.824, 0], [4.248, 7.939, 3], [3.761, 8.022, 3], [5.384, 5.329, 1], [2.197, 7.983, 2], [3.989, 7.229, 3], [5.347, 7.009, 3], [5.866, 4.764, 1], [5.595, 6.075, 1], [5.313, 4.917, 1], [3.807, 7.703, 3], [0.693, 8.889, 2], [4.564, 6.525, 3], [2.996, 3.967, 1], [4.828, 6.404, 1], [4.263, 5.596, 1], [4.796, 7.096, 3], [5.613, 6.737, 1], [5.533, 7.128, 3], [3.135, 6.095, 0], [1.099, 6.804, 0], [4.043, 7.023, 3], [5.361, 5.085, 1], [4.543, 5.912, 1], [5.781, 2.37, 1], [3.584, 7.355, 3], [4.511, 5.232, 1], [5.13, 6.842, 3], [1.946, 7.279, 2], [5.323, 5.727, 1], [4.844, 7.638, 3], [0.0, 7.88, 2], [5.799, 6.81, 1], [5.17, 4.928, 1], [4.5, 5.677, 1], [1.792, 7.671, 0], [2.565, 7.187, 0], [3.761, 7.189, 3], [5.864, 6.066, 1], [2.639, 6.934, 0], [1.609, 7.269, 2], [2.773, 8.428, 2], [4.143, 7.702, 3], [4.654, 6.848, 3], [2.079, 5.825, 0], [5.394, 5.891, 1], [1.792, 5.223, 0], [4.431, 6.345, 1], [4.007, 7.642, 3], [2.565, 7.964, 2], [3.555, 7.079, 3], [0.693, 7.7, 2], [5.553, 5.578, 1], [4.934, 8.012, 3], [5.03, 7.841, 3], [1.099, 7.968, 2], [5.313, 8.353, 3], [3.178, 5.879, 0], [2.197, 8.907, 2], [3.871, 6.483, 3], [2.485, 7.915, 2], [4.263, 7.582, 3], [5.549, 7.13, 1], [5.159, 6.861, 3], [5.323, 5.752, 1], [4.06, 3.235, 1], [5.768, 4.011, 1], [4.369, 7.858, 3], [2.639, 7.424, 2], [3.135, 4.461, 1], [3.296, 8.205, 2], [4.71, 6.078, 1], [4.007, 7.256, 3], [4.71, 7.544, 3], [5.303, 5.655, 1], [2.485, 7.088, 0], [5.124, 4.691, 1], [3.367, 7.205, 3], [2.565, 6.365, 0], [3.091, 7.269, 3], [5.645, 6.083, 1], [4.736, 5.032, 1], [5.112, 5.038, 1], [4.771, 7.279, 3], [5.656, 5.725, 1], [5.043, 7.119, 3], [3.689, 5.255, 1], [5.375, 7.784, 3], [2.996, 5.324, 0], [0.0, 8.504, 2], [5.687, 5.841, 1], [3.497, 7.15, 3], [3.367, 7.132, 3], [5.635, 5.305, 1], [3.784, 6.594, 3], [3.912, 7.546, 3], [4.654, 7.12, 3], [1.609, 6.757, 0], [4.263, 7.461, 3], [3.951, 5.8, 1], [4.615, 8.997, 3], [3.555, 6.485, 3], [2.996, 6.926, 0], [1.946, 6.473, 0], [4.5, 4.431, 1], [5.687, 5.45, 1], [3.091, 5.429, 0], [5.124, 4.752, 1], [2.639, 8.825, 2], [3.784, 5.819, 1], [4.043, 6.681, 3], [3.638, 5.876, 1], [3.045, 6.863, 0], [3.178, 5.04, 0], [5.497, 5.503, 1], [4.19, 7.422, 3], [1.099, 6.65, 0], [1.946, 7.116, 0], [3.296, 8.416, 3], [3.135, 9.041, 2], [3.85, 5.013, 1], [5.094, 5.832, 1], [5.724, 7.61, 3], [2.639, 5.336, 0], [5.759, 5.315, 1], [4.927, 7.015, 3], [4.949, 6.936, 3], [5.886, 5.725, 1], [4.007, 3.727, 1], [1.099, 7.639, 2], [5.628, 8.161, 3], [3.555, 5.404, 1], [2.197, 7.648, 2], [4.804, 7.104, 3], [2.485, 4.624, 0], [4.111, 6.508, 3], [5.056, 7.301, 3], [3.807, 7.231, 3], [3.689, 6.947, 3], [3.714, 6.538, 3], [3.784, 6.433, 3], [3.178, 7.01, 3], [3.296, 6.297, 0], [3.611, 6.185, 0], [4.078, 8.717, 3], [5.407, 6.115, 1], [5.03, 4.569, 1], [2.079, 7.205, 0], [3.871, 7.336, 3], [4.787, 5.898, 1], [3.689, 6.269, 1], [4.635, 5.766, 1], [4.248, 6.984, 3], [3.689, 8.224, 2], [5.468, 6.289, 1], [4.007, 7.463, 3], [2.833, 7.554, 2], [5.318, 5.349, 1], [3.584, 8.048, 3], [2.303, 7.8, 2], [5.727, 4.936, 1], [3.85, 7.32, 3], [5.878, 5.794, 1], [5.338, 4.92, 1], [5.342, 5.71, 1], [3.85, 7.243, 3], [4.489, 4.603, 1], [2.485, 6.949, 0], [5.094, 6.436, 3], [5.68, 5.943, 1], [3.045, 5.68, 0], [2.773, 12.672, 2], [1.099, 7.438, 2], [2.639, 5.933, 0], [5.159, 6.497, 3], [5.056, 6.3, 1], [3.091, 7.378, 3], [2.197, 7.368, 2], [2.833, 5.777, 0], [4.942, 7.138, 3], [3.689, 7.292, 3], [3.871, 4.635, 1], [5.323, 6.61, 1], [5.58, 5.097, 1], [4.317, 5.916, 1], [4.127, 6.872, 3], [3.045, 8.038, 2], [1.792, 8.283, 2], [2.197, 6.716, 0], [3.892, 7.414, 3], [5.209, 6.465, 1], [1.792, 5.914, 0], [0.0, 8.272, 2], [5.394, 4.76, 1], [3.434, 6.314, 0], [4.29, 7.704, 3], [0.693, 9.644, 2], [0.693, 9.732, 2], [3.638, 4.753, 1], [3.689, 6.065, 1], [5.384, 6.764, 3], [0.693, 5.816, 0], [3.258, 8.139, 3], [1.792, 7.851, 2], [3.045, 7.912, 3], [3.689, 8.037, 3], [0.0, 5.202, 0], [4.762, 8.318, 3], [4.317, 7.61, 3], [0.0, 6.826, 0], [3.932, 6.319, 1], [3.932, 7.599, 3], [5.204, 5.588, 1], [1.609, 8.269, 2], [4.443, 6.343, 1], [0.693, 7.847, 2], [2.996, 7.309, 2], [3.091, 4.759, 1], [5.858, 5.073, 1], [5.565, 7.731, 3], [5.118, 7.252, 3], [3.045, 3.472, 1], [5.894, 5.324, 1], [4.905, 5.033, 1], [5.371, 6.294, 3], [5.416, 5.779, 1], [3.332, 6.774, 0], [4.078, 6.982, 3], [3.555, 5.109, 1], [2.079, 6.384, 0], [4.796, 5.96, 1], [4.934, 6.912, 3], [4.654, 6.629, 3], [3.784, 7.187, 3], [5.513, 5.948, 1], [3.332, 6.773, 3], [5.638, 4.766, 1], [3.714, 7.169, 3], [3.091, 6.084, 0], [1.099, 6.54, 0], [3.434, 5.994, 0], [4.29, 8.284, 3], [2.639, 7.043, 0], [5.407, 5.656, 1], [4.7, 6.421, 1], [3.526, 4.684, 1], [3.689, 7.693, 3], [2.197, 6.257, 0], [4.852, 6.436, 1], [2.996, 8.164, 2], [0.0, 6.682, 2], [5.389, 7.03, 3], [5.591, 2.447, 1], [5.533, 3.578, 1], [2.773, 7.561, 2], [4.007, 6.311, 1], [2.565, 5.425, 0], [3.912, 5.358, 1], [1.792, 7.787, 2], [3.871, 6.128, 1], [3.367, 6.582, 3], [4.263, 6.753, 1], [1.946, 7.938, 2], [4.595, 6.23, 1], [3.526, 5.166, 1], [4.22, 7.373, 3], [3.892, 6.418, 3], [2.079, 6.296, 0], [2.303, 6.514, 0], [5.371, 4.994, 1], [5.124, 8.445, 3], [4.043, 5.798, 1], [2.773, 5.081, 0], [2.079, 6.928, 0], [3.784, 3.091, 1], [2.079, 8.694, 2], [2.996, 6.822, 0], [4.663, 5.74, 1], [3.045, 7.828, 2], [5.318, 6.227, 1], [4.159, 3.529, 1], [5.69, 4.861, 1], [2.773, 6.264, 0], [3.367, 5.346, 1], [5.118, 5.686, 1], [4.771, 6.845, 3], [2.565, 5.175, 0], [4.277, 6.879, 3], [5.384, 5.235, 1], [2.708, 5.686, 0], [3.951, 6.135, 1], [5.242, 7.736, 3], [2.303, 5.632, 0], [2.303, 7.624, 2], [3.258, 7.56, 3], [2.079, 6.463, 0], [5.62, 5.912, 1], [3.367, 6.514, 0], [3.178, 6.371, 0], [5.088, 6.453, 1], [2.639, 4.716, 0], [5.638, 5.338, 1], [2.639, 7.924, 2], [2.197, 8.425, 2], [1.099, 8.586, 2], [5.602, 5.319, 1], [4.025, 7.087, 3], [3.401, 7.716, 3], [3.714, 5.186, 1], [2.303, 6.302, 0], [1.792, 8.998, 2], [5.529, 5.612, 1], [5.088, 5.986, 1], [5.663, 5.839, 1], [4.159, 4.925, 1], [2.639, 7.389, 2], [2.565, 8.045, 2], [3.401, 7.02, 3], [2.485, 7.042, 2], [2.708, 7.347, 2], [0.0, 8.689, 2], [3.784, 7.692, 3], [4.143, 7.598, 3], [2.996, 7.601, 2], [3.045, 6.356, 0], [4.934, 5.744, 1], [3.611, 8.206, 2], [5.252, 4.756, 1], [2.833, 5.436, 0], [5.182, 5.349, 1], [4.575, 7.59, 3], [4.277, 5.607, 1], [2.079, 8.501, 2], [4.043, 7.166, 3], [2.708, 5.998, 0], [5.004, 6.627, 3], [3.434, 6.272, 0], [3.091, 7.701, 2], [4.844, 5.002, 1], [5.476, 6.381, 1], [3.892, 6.542, 3], [3.932, 8.209, 2], [0.693, 6.593, 0], [2.773, 5.994, 0], [2.639, 6.138, 0], [2.944, 5.998, 0], [3.401, 5.347, 1], [5.7, 5.851, 1], [3.045, 8.656, 2], [3.951, 5.4, 1], [3.135, 8.716, 3], [5.497, 5.591, 1], [5.323, 5.055, 1], [0.0, 8.673, 2], [1.946, 7.267, 0], [5.464, 5.098, 1], [2.485, 7.75, 2], [4.575, 6.85, 3], [3.714, 8.522, 2], [1.946, 7.957, 2], [4.159, 7.014, 3], [4.635, 5.749, 1], [3.714, 5.691, 1], [3.912, 7.643, 3], [2.565, 5.252, 0], [4.836, 4.936, 1], [5.892, 6.042, 1], [3.135, 7.508, 3], [5.328, 5.172, 1], [3.738, 6.416, 3], [2.079, 7.038, 2], [5.68, 5.392, 1], [4.331, 6.234, 3], [3.611, 8.311, 2], [2.639, 5.047, 0], [0.693, 8.369, 2], [4.875, 5.399, 1], [3.912, 4.826, 1], [3.332, 7.355, 3], [5.472, 3.526, 1], [5.704, 4.182, 1], [5.878, 5.564, 1], [4.489, 5.757, 1], [2.485, 6.787, 0], [4.344, 5.038, 1], [2.079, 7.306, 2], [3.714, 5.924, 0], [4.454, 7.685, 3], [1.792, 8.704, 2], [1.609, 6.114, 0], [2.565, 6.741, 0], [4.143, 5.785, 1], [5.182, 6.427, 1], [4.382, 5.629, 1], [3.932, 6.914, 3], [5.642, 4.894, 1], [3.296, 8.081, 3], [4.5, 6.445, 3], [3.555, 6.461, 0], [5.852, 4.772, 1], [2.565, 7.217, 0], [4.159, 6.478, 3], [1.609, 5.626, 0], [2.485, 8.545, 2], [0.693, 7.917, 2], [5.541, 5.42, 1], [3.091, 8.798, 2], [5.666, 5.45, 1], [4.043, 7.223, 3], [4.796, 7.24, 3], [4.248, 6.787, 3], [4.836, 6.227, 1], [5.293, 6.417, 1], [3.332, 6.87, 3], [3.135, 6.077, 0], [4.595, 7.171, 3], [5.268, 6.784, 3], [4.454, 8.304, 3], [5.778, 4.796, 1], [5.631, 5.658, 1], [5.866, 5.435, 1], [4.736, 7.342, 3], [3.434, 5.527, 0], [4.127, 6.388, 3], [3.738, 6.449, 1], [4.615, 6.387, 1], [5.704, 6.504, 1], [0.693, 7.0, 0], [5.293, 7.848, 3], [2.485, 9.774, 2], [0.0, 7.544, 2], [2.773, 8.303, 2], [4.248, 6.63, 3], [3.091, 8.575, 2], [2.079, 7.134, 0], [1.946, 8.249, 2], [3.951, 6.856, 3], [0.0, 6.826, 0], [1.609, 5.978, 0], [3.714, 5.913, 1], [4.248, 6.042, 1], [2.303, 7.146, 2], [2.565, 5.868, 0], [2.833, 6.076, 0], [0.693, 8.106, 2], [3.892, 6.757, 3], [5.663, 6.026, 1], [4.5, 6.546, 3], [4.997, 6.292, 1], [4.615, 5.95, 1], [5.011, 6.719, 3], [5.252, 5.391, 1], [1.099, 5.871, 0], [3.807, 5.641, 1], [5.69, 5.733, 1], [5.375, 5.241, 1], [3.045, 5.946, 0], [3.714, 4.925, 1], [4.22, 7.785, 3], [4.949, 5.424, 1], [3.555, 8.254, 2], [5.897, 5.201, 1], [5.303, 7.646, 3], [3.638, 5.806, 1], [3.912, 7.377, 3], [5.894, 6.657, 1], [1.792, 7.054, 0], [1.946, 4.968, 0], [2.079, 8.338, 2], [5.737, 5.377, 1], [1.946, 5.719, 0], [3.091, 5.994, 0], [1.946, 6.872, 0], [3.912, 6.111, 1], [0.693, 7.832, 0], [5.565, 5.498, 1], [2.485, 6.402, 0], [2.485, 6.525, 0], [3.951, 6.11, 1], [2.944, 7.492, 2], [3.871, 7.606, 3], [4.86, 7.118, 3], [3.045, 6.872, 3], [2.565, 5.905, 0], [4.29, 8.193, 3], [0.0, 6.683, 0], [4.605, 5.805, 1], [5.17, 7.029, 3], [5.394, 5.126, 1], [4.007, 7.968, 3], [1.792, 6.766, 0], [1.099, 7.214, 2], [0.693, 7.059, 0], [4.007, 6.499, 3], [2.708, 9.578, 2], [2.303, 6.462, 0], [0.0, 8.02, 2], [4.234, 7.789, 3], [5.894, 4.728, 1], [2.197, 6.088, 0], [4.615, 6.78, 3], [2.197, 7.412, 2], [5.176, 6.332, 1], [4.127, 4.96, 1], [5.717, 5.631, 1], [3.584, 6.596, 0], [3.871, 5.935, 1], [3.091, 6.994, 3], [5.799, 5.126, 1], [4.673, 7.528, 3], [3.912, 4.331, 1], [4.745, 6.043, 1], [4.682, 7.533, 3], [2.565, 7.578, 2], [5.037, 4.635, 1], [3.497, 7.218, 3], [3.761, 6.772, 3], [3.912, 6.747, 3], [4.234, 7.191, 3], [4.654, 8.692, 3], [3.091, 9.819, 2], [1.609, 7.716, 2], [3.784, 6.802, 0], [5.617, 5.143, 1], [4.615, 7.672, 3], [2.944, 7.406, 3], [1.609, 7.412, 2], [4.934, 6.269, 3], [0.0, 7.486, 2], [3.807, 6.451, 3], [3.135, 6.286, 3], [5.67, 5.36, 1], [3.892, 6.326, 1], [2.833, 6.852, 0], [2.197, 5.317, 0], [2.639, 8.155, 2], [4.22, 6.643, 1], [4.5, 5.694, 1], [3.135, 7.418, 3], [4.984, 5.933, 1], [5.094, 6.133, 1], [4.644, 6.455, 1], [5.136, 4.87, 1], [3.932, 7.993, 3], [1.946, 6.706, 0], [5.69, 3.405, 1]];
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const fmt = (v, dec=0) => v.toLocaleString('id-ID', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+
+/* ---------- isi dinamis ---------- */
+// corong pembersihan
+const corong = [
+  ["Data mentah (2 sheet)",1067371,0],
+  ["Hapus irisan antar-sheet",1044848,22523],
+  ["Hapus duplikat persis",1033036,11812],
+  ["Hapus Customer ID kosong",797885,235151],
+  ["Pisahkan faktur retur",779495,18390],
+  ["Hapus Quantity atau Price ≤ 0",779425,70],
+  ["Hapus kode non-produk",776596,2829],
+];
+$('#funnel').innerHTML = corong.map((r,i)=>`
+  <div class="frow anim ${i==corong.length-1?'final':''}" style="--d:${.25+i*.12}s">
+    <span class="lbl">${r[0]}</span>
+    <div class="bar"><div class="fill" style="--w:${(r[1]/corong[0][1]*100).toFixed(1)}%"></div></div>
+    <span class="cut num">${r[2]?'−'+fmt(r[2]):fmt(r[1])}</span>
+  </div>`).join('');
+
+// model
+// grafik silhouette terhadap k (slide 7)
+(() => {
+  const ks=[2,3,4,5,6,7,8,9,10];
+  const W=400,H=136,pl=34,pr=8,pt=8,pb=24, X=k=>pl+(k-2)/8*(W-pl-pr), Y=v=>H-pb-v/.45*(H-pt-pb);
+  const sumbu=()=>{let g=`<rect class="sh" x="${pl}" y="${pt}" width="${X(2.5)-pl}" height="${H-pt-pb}"/>`;
+    [0,.2,.4].forEach(v=>g+=`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v,1)}</text>`);
+    ks.forEach(k=>g+=`<text x="${X(k)}" y="${H-pb+16}" text-anchor="middle">${k}</text>`); return g;};
+  const seri=(sil,ari,warna,ks_=ks)=>{let g=`<path class="ln" stroke="${warna}" d="${sil.map((v,i)=>(i?'L':'M')+X(ks_[i]).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')}"/>`;
+    sil.forEach((v,i)=>g+=`<circle cx="${X(ks_[i])}" cy="${Y(v)}" r="4.5" fill="${ari[i]>=.8?warna:'#fff'}" stroke="${warna}" stroke-width="2"/>`); return g;};
+  const pilih=(k,v,w,t)=>`<circle cx="${X(k)}" cy="${Y(v)}" r="11" fill="none" stroke="${w}" stroke-width="2"/><text x="${X(k)+14}" y="${Y(v)-10}" style="fill:${w};font-weight:700">${t}</text>`;
+  const legenda=a=>a.map(([t,w],i)=>`<line x1="${W-150}" x2="${W-134}" y1="${pt+6+i*15}" y2="${pt+6+i*15}" stroke="${w}" stroke-width="3"/><text class="lg" x="${W-128}" y="${pt+10+i*15}">${t}</text>`).join('');
+  let g=sumbu();
+  g+=seri([.333,.247,.166,.148,.136,.116,.094,.090,.088],[.885,.974,.977,.963,.921,.874,.884,.799,.773],'#B9B6AD');
+  g+=seri([.389,.258,.169,.146,.130,.124,.095,.093,.085],[.970,.980,.989,.985,.916,.849,.878,.831,.813],'#6B6F78');
+  g+=pilih(3,.258,'#15171C','k = 3')+legenda([['diag','#6B6F78'],['full','#B9B6AD']]);
+  $('#ch7g').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  g=sumbu();
+  g+=seri([.222,.121,.133],[.986,.974,.939],'#B9B6AD',[3,4,5]);
+  g+=seri([.414,.318,.340,.326,.306,.295,.289,.282,.274],[.988,.943,.955,.978,.954,.853,.840,.613,.773],'#2F6FDB');
+  g+=pilih(4,.340,'#2F6FDB','k = 4')+legenda([['log1p','#2F6FDB'],['Chen dkk.','#B9B6AD']]);
+  $('#ch7k').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+})();
+
+// metrik uji
+
+// learning curve silhouette (slide 8, notebook 7.1)
+(() => {
+  const xs=[.1,.2,.3,.4,.5,.6,.7,.8,.9];
+  const lat=[.344,.337,.340,.339,.340,.341,.339,.342,.340], sisa=[.334,.338,.340,.340,.338,.338,.339,.333,.338];
+  const W=760,H=270,pl=44,pr=10,pt=8,pb=30, X=x=>pl+(x-.1)/.8*(W-pl-pr), Y=v=>H-pb-v/.8*(H-pt-pb);
+  const zona=[[0,.25,'#ECEAE3','tanpa struktur'],[.25,.5,'#FBE7CF','lemah'],[.5,.7,'#DDF0E4','wajar'],[.7,.8,'#C4E6D2','kuat']];
+  let g='';
+  zona.forEach(([a,b,c,t])=>g+=`<rect x="${pl}" y="${Y(b)}" width="${W-pl-pr}" height="${Y(a)-Y(b)}" fill="${c}"/><text class="zt" x="${W-pr-8}" y="${Y(b)+16}" text-anchor="end">${t}</text>`);
+  [0,.25,.5,.7].forEach(v=>g+=`<text x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v,2)}</text>`);
+  xs.forEach(x=>g+=`<text x="${X(x)}" y="${H-pb+18}" text-anchor="middle">${Math.round(x*100)}%</text>`);
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  g+=`<path class="ln" stroke="#2F6FDB" d="${path(lat)}"/>`;
+  xs.forEach((x,i)=>g+=`<circle cx="${X(x)}" cy="${Y(lat[i])}" r="5" fill="#2F6FDB"/>`);
+  g+=`<path class="ln" stroke="#EE8A2A" stroke-dasharray="9 7" d="${path(sisa)}"/>`;
+  xs.forEach((x,i)=>g+=`<circle cx="${X(x)}" cy="${Y(sisa[i])}" r="3" fill="#EE8A2A"/>`);
+  g+=`<text x="${X(.5)}" y="${Y(.34)-14}" text-anchor="middle" style="fill:#15171C;font-weight:700">kedua kurva ≈ 0,34 dan berimpit</text>`;
+  $('#lc8').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+})();
+
+// scatter
+(() => {
+  const W=760,H=560,pl=86,pr=24,pt=24,pb=70;
+  const X=v=>pl+(v-0)/(6.0-0)*(W-pl-pr), Y=v=>H-pb-(v-0.9)/(12.9-0.9)*(H-pt-pb);
+  let g='';
+  [10,100,1000,10000,100000].forEach(t=>{const y=Y(Math.log1p(t));g+=`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text x="${pl-12}" y="${y+5}" text-anchor="end">£${t>=1000?fmt(t/1000)+'rb':t}</text>`});
+  [0,7,30,90,365].forEach(t=>{const x=X(Math.log1p(t));g+=`<line class="gl" y1="${pt}" y2="${H-pb}" x1="${x}" x2="${x}"/><text x="${x}" y="${H-pb+26}" text-anchor="middle">${t}</text>`});
+  g+=`<text x="${(pl+W-pr)/2}" y="${H-14}" text-anchor="middle">Recency (hari sejak belanja terakhir)</text>`;
+  g+=`<text transform="translate(22 ${(pt+H-pb)/2}) rotate(-90)" text-anchor="middle">Monetary (£)</text>`;
+  g+=PTS.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4.2" data-c="${p[2]}" style="--d:${(Math.random()*1.2).toFixed(2)}s"/>`).join('');
+  $('#scatter').innerHTML=g;
+})();
+
+
+
+// silhouette terhadap jumlah baris (notebook 7.6)
+(() => {
+  const A=[[10,.323],[50,.329],[100,.333],[300,.340],[385,.340]], Aacak=[[10,.277],[50,.265],[100,.262],[300,.263],[385,.262]];
+  const W=620,H=300,pl=52,pr=16,pt=14,pb=40, lx=Math.log(10), rx=Math.log(400);
+  const X=v=>pl+(Math.log(v)-lx)/(rx-lx)*(W-pl-pr), Y=v=>H-pb-(v-.2)/.35*(H-pt-pb);
+  let g='';
+  [.2,.3,.4,.5].forEach(v=>g+=`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl-10}" y="${Y(v)+5}" text-anchor="end">${fmt(v,1)}</text>`);
+  [10,50,100,300,385].forEach(t=>g+=`<text x="${X(t)}" y="${H-pb+24}" text-anchor="middle">${t}</text>`);
+  const path=a=>'M'+a.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' L');
+  g+=`<path class="ln gm" style="stroke-dasharray:6 6;stroke-dashoffset:0" d="${path(Aacak)}"/><path class="ln km" d="${path(A)}"/>`;
+  A.forEach((p,i)=>g+=`<circle class="pt" style="--d:${.3+i*.15}s" cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="#2F6FDB"/>`);
+  g+=`<text x="${(pl+W-pr)/2}" y="${H+4}" text-anchor="middle">ribu baris transaksi (skala log)</text>`;
+  $('#ukchart').innerHTML=`<div class="kt">Silhouette K&#8209;Means k = 4 terhadap jumlah baris</div><div class="kl"><span><i style="background:#2F6FDB"></i>Data latih</span><span><i style="background:#B9B6AD"></i>Data acak</span></div><svg viewBox="0 0 ${W} ${H+10}">${g}</svg>`;
+})();
+
+
+/* ---------- navigasi per langkah ---------- */
+const slides = $$('.slide');
+const maxStep = slides.map(s => Math.max(0, ...$$('[data-step]', s).map(e => +e.dataset.step)));
+let cur = 0, step = 0;
+slides.forEach((s,i)=>{ const pg=$('.pg',s); if(pg) pg.textContent = `${i+1} / ${slides.length}`; });
+$$('[data-step]').forEach(e => e.classList.add('anim'));
+
+function visible(el, s){
+  for(let e=el; e && e!==slides[cur]; e=e.parentElement){
+    if(e.dataset && e.dataset.step && +e.dataset.step > s) return false;
+  }
+  return true;
+}
+function countUp(el){
+  const to=+el.dataset.to, dec=+(el.dataset.dec||0), t0=performance.now(), dur=1400;
+  const tick=now=>{const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=fmt(to*e,dec); if(k<1) requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+const hooks = {
+  d2: () => { const t=$('#dtab'); (t._h||[]).forEach(clearTimeout); ['s1','s2','s3'].forEach(c=>t.classList.remove(c)); t._h=[1,2,3].map(k=>setTimeout(()=>{ if(slides[cur].id==='d2') t.classList.add('s'+k); },[1400,2400,3400][k-1])); },
+};
+// langkah tambahan slide 6: 1 ARI, 2 grafik tuning k, 3 sorot K-Means dan k = 4
+
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('active', i===cur));
+  const sl = slides[cur];
+  $$('.slide:not(.active) .anim').forEach(e=>e.classList.remove('in'));
+  $$('.slide:not(.active) .count').forEach(e=>{e.dataset.done='';e.textContent='0'});
+  $$('.anim', sl).forEach(e=>e.classList.toggle('in', visible(e, step)));
+  $$('.count', sl).forEach(e=>{ if(visible(e,step) && !e.dataset.done){ e.dataset.done=1; countUp(e); } });
+  if(hooks[sl.id]) hooks[sl.id](step);
+  $('#progress').style.width = ((cur + (maxStep[cur]? step/(maxStep[cur]+1):0)) / (slides.length-1) * 100) + '%';
+  try{ if(location.protocol!=='data:') history.replaceState(null,'','#'+(cur+1)); }catch(e){}
+}
+function next(){ if(step<maxStep[cur]) step++; else if(cur<slides.length-1){cur++;step=0;} render(); }
+function prev(){ if(step>0) step--; else if(cur>0){cur--;step=maxStep[cur];} render(); }
+document.addEventListener('keydown', e=>{
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){cur=0;step=0;render();}
+  else if(e.key==='End'){cur=slides.length-1;step=maxStep[cur];render();}
+  else if(e.key.toLowerCase()==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+document.addEventListener('click', e=>{ (e.clientX > innerWidth*0.3 ? next : prev)(); });
+setTimeout(()=>$('#hint').style.opacity=0, 5000);
+
+function fit(){ const k=Math.min(innerWidth/1600, innerHeight/900); $('#stage').style.transform=`translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+const h = parseInt(location.hash.slice(1)); if(h>0 && h<=slides.length) cur=h-1;
+render();
+window.go=(i,s)=>{cur=i;step=s??maxStep[i];render();};
+
+/* ---------- slide judul: animasi K-Means otomatis pada 900 titik data asli ----------
+   fase 0 (3 detik): titik melayang bebas (data belum berlabel)
+   fase 1: titik mendarat di posisi asli, K-Means berjalan sampai konvergen
+   fase 2: warna klaster model final dan label segmen */
+(() => {
+  const cv=$('#km'), ctx=cv.getContext('2d'), dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=1600*dpr; cv.height=900*dpr; ctx.scale(dpr,dpr);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S1=slides.findIndex(x=>x.id==='s1'), FLOAT=3;
+  const FONT=' "Plus Jakarta Sans",system-ui,sans-serif';
+  const X0=980,X1=1480,Y0=215,Y1=690;
+  const sx=v=>X0+v/6*(X1-X0), sy=v=>Y1-(Math.min(11.2,Math.max(3,v))-3)/8.2*(Y1-Y0);
+  const COL=['#24A06B','#DD4B4B','#2F6FDB','#EE8A2A'];
+  const LAB=[
+    {c:2,n:'Pelanggan andalan',v:'16,8% pelanggan · 64% belanja',x:900,y:118},
+    {c:3,n:'Pelanggan rutin',v:'27,8% pelanggan · 24% belanja',x:1250,y:118},
+    {c:0,n:'Pendatang baru',v:'19,8% pelanggan · 7% belanja',x:900,y:800},
+    {c:1,n:'Lama tidak kembali',v:'35,6% pelanggan · 6% belanja',x:1250,y:800}];
+  let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const P=PTS.map(([r,m,c])=>({tx:sx(r),ty:sy(m),c,
+    fx:880+rnd()*680, fy:100+rnd()*720, ax:20+rnd()*50, ay:15+rnd()*40,
+    s1:.15+rnd()*.35, s2:.12+rnd()*.3, ph:rnd()*6.28, ph2:rnd()*6.28, d:rnd()*.9, tw:rnd()*6.28}));
+  const flo=(p,T)=>[p.fx+Math.sin(T*p.s1+p.ph)*p.ax, p.fy+Math.cos(T*p.s2+p.ph2)*p.ay];
+  // K-Means (Lloyd) 2D dari 4 centroid awal di pojok kiri atas
+  let M=[[sx(.6),sy(10.5)],[sx(1.2),sy(10)],[sx(.9),sy(9.4)],[sx(1.6),sy(10.8)]];
+  const near=(x,y,C)=>{let b=0,bd=1e18;C.forEach((q,k)=>{const d=(x-q[0])**2+(y-q[1])**2;if(d<bd){bd=d;b=k}});return b};
+  const IT=[];
+  for(let it=0;it<12;it++){
+    const A=P.map(p=>near(p.tx,p.ty,M)); IT.push({M:M.map(q=>q.slice()),A});
+    const S=M.map(()=>[0,0,0]); A.forEach((k,i)=>{S[k][0]+=P[i].tx;S[k][1]+=P[i].ty;S[k][2]++});
+    const N=S.map((q,k)=>q[2]?[q[0]/q[2],q[1]/q[2]]:M[k]);
+    const mv=N.reduce((t,q,k)=>t+Math.hypot(q[0]-M[k][0],q[1]-M[k][1]),0); M=N; if(mv<.5)break;
+  }
+  const T=[0,1,2,3].map(c=>{const q=P.filter(p=>p.c===c);return[q.reduce((t,p)=>t+p.tx,0)/q.length,q.reduce((t,p)=>t+p.ty,0)/q.length]});
+  const perms=[];(function g(a,r){if(!r.length)perms.push(a);r.forEach((v,i)=>g([...a,v],r.filter((_,j)=>j!==i)))})([],[0,1,2,3]);
+  const LM=IT[IT.length-1].M; let best=perms[0],bs=1e18;
+  perms.forEach(pm=>{const d=pm.reduce((t,c,k)=>t+Math.hypot(LM[k][0]-T[c][0],LM[k][1]-T[c][1]),0);if(d<bs){bs=d;best=pm}});
+  const colK=k=>COL[best[k]];
+  const NI=Math.min(IT.length,6), tC=1.4, tI0=1.9, dI=.8, tKon=tI0+NI*dI;
+  const ease=k=>k<=0?0:k>=1?1:1-Math.pow(1-k,3), mix=(a,b,k)=>a+(b-a)*k;
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const mixC=(A,B,k)=>A.map((v,i)=>mix(v,B[i],k)), rgb=A=>`rgb(${A.map(Math.round).join(',')})`, GR=hex('#C9CDD4'), CH=COL.map(hex);
+  function cents(u){
+    if(u<tI0) return {M:IT[0].M,ix:-1,k:0};
+    const ix=Math.min(NI-1,Math.floor((u-tI0)/dI)), k=ease(((u-tI0)-ix*dI)/(dI*.7)), last=ix>=NI-1;
+    const a=IT[ix].M, b=(IT[ix+1]||IT[ix]).M;
+    return {M:a.map((q,j)=>[mix(q[0],b[j][0],last?0:k),mix(q[1],b[j][1],last?0:k)]),ix,k};
+  }
+  let was=false, ph=0, tE=0, t1=0, t2=0, land=null;
+  function frame(now){
+    now/=1000;
+    const on=slides[S1].classList.contains('active');
+    if(on&&!was){ tE=now; ph=-1; } was=on;
+    if(on){
+      const el=reduce?99:now-tE, st=el<FLOAT?0:el<FLOAT+tKon+.9?1:2;
+      if(st!==ph){
+        if(st>=1&&ph<1){ // simpan posisi melayang saat mendarat
+          land=P.map(p=>flo(p,now)); t1=reduce?now-60:tE+FLOAT; }
+        if(st===2&&ph!==2) t2=reduce?now-60:tE+FLOAT+tKon+.9;
+        ph=st;
+      }
+      ctx.clearRect(0,0,1600,900);
+      const u=st>=1?now-t1:-1, fin=st>=2?ease((now-t2)/.9):0, lab=st>=2?ease((now-t2-.5)/.9):0;
+      const C=cents(u);
+      // langkah 0: titik melayang bebas
+      if(st===0){
+        const a=reduce?1:Math.min(1,(now-tE)/1.2);
+        P.forEach(p=>{const [x,y]=flo(p,reduce?0:now); ctx.globalAlpha=a*(.35+.3*Math.sin(now*1.5+p.tw)**2);
+          ctx.fillStyle='#C9CDD4'; ctx.beginPath(); ctx.arc(x,y,3.4,0,6.283); ctx.fill();});
+        ctx.globalAlpha=a*.75; ctx.fillStyle='#9AA0AA'; ctx.font='600 16px'+FONT; ctx.textAlign='right';
+        ctx.fillText('900 pelanggan · belum berlabel',X1+20,Y0-48);
+        ctx.globalAlpha=1; requestAnimationFrame(frame); return;
+      }
+      // Voronoi tipis selama iterasi
+      const vor=(u>tI0?Math.min(1,(u-tI0)/.4):0)*(1-fin);
+      if(vor>0){ for(let x=X0-40;x<X1+40;x+=12)for(let y=Y0-40;y<Y1+40;y+=12){
+        const k=near(x+6,y+6,C.M); ctx.globalAlpha=.07*vor; ctx.fillStyle=colK(k); ctx.fillRect(x,y,12,12);} }
+      // sumbu
+      const ax=Math.min(1,u/1); ctx.globalAlpha=.35*ax; ctx.strokeStyle='#9AA0AA'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(X0-30,Y1+30); ctx.lineTo(X1+20,Y1+30); ctx.moveTo(X0-30,Y1+30); ctx.lineTo(X0-30,Y0-30); ctx.stroke();
+      ctx.globalAlpha=.6*ax; ctx.fillStyle='#9AA0AA'; ctx.font='600 14px'+FONT;
+      ctx.textAlign='right'; ctx.fillText('Recency (hari, log) →',X1+20,Y1+54);
+      ctx.save(); ctx.translate(X0-44,Y0-30); ctx.rotate(-Math.PI/2); ctx.fillText('Monetary (£, log) →',0,0); ctx.restore();
+      // cahaya segmen
+      if(fin>0) T.forEach((q,c)=>{const g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],150);g.addColorStop(0,COL[c]);g.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.globalAlpha=.22*fin*(1+.15*Math.sin(now*1.6+c)); ctx.fillStyle=g; ctx.fillRect(q[0]-150,q[1]-150,300,300)});
+      // garis penugasan
+      if(C.ix>=0&&fin<1){ const A=IT[C.ix].A, ra=(1-Math.min(1,C.k*1.6))*.22*(1-fin);
+        if(ra>0){ctx.lineWidth=1; P.forEach((p,i)=>{if(i%2)return; const q=C.M[A[i]]; ctx.globalAlpha=ra; ctx.strokeStyle=colK(A[i]);
+          ctx.beginPath(); ctx.moveTo(p.tx,p.ty); ctx.lineTo(q[0],q[1]); ctx.stroke();});} }
+      // titik
+      P.forEach((p,i)=>{
+        const k=ease((u-p.d*.5)/1); const [lx,ly]=land?land[i]:[p.tx,p.ty];
+        const w=fin>0?Math.sin(now*1.3+p.ph)*1.6*fin:0;
+        const x=mix(lx,p.tx,k)+w, y=mix(ly,p.ty,k)+Math.cos(now*1.1+p.ph)*w;
+        let col=GR;
+        if(C.ix>=0){ const a=C.ix>0?IT[C.ix-1].A[i]:-1, b=IT[C.ix].A[i];
+          col=mixC(a<0?GR:CH[best[a]],CH[best[b]],Math.min(1,C.k*2)); }
+        if(fin>0) col=mixC(col,CH[p.c],fin);
+        ctx.globalAlpha=mix(.6,.85,k); ctx.fillStyle=rgb(col); ctx.beginPath(); ctx.arc(x,y,mix(3.4,3.6,k),0,6.283); ctx.fill();
+      });
+      // centroid
+      const ca=ease((u-tC)/.5);
+      if(ca>0){ C.M.forEach((q,k)=>{
+        const c=best[k], x=mix(q[0],T[c][0],fin), y=mix(q[1],T[c][1],fin), r=11+3*Math.sin(now*3+k)*fin;
+        ctx.globalAlpha=ca; ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.fillStyle=C.ix<0?'#C9CDD4':COL[c];
+        ctx.beginPath(); ctx.arc(x,y,r*ca,0,6.283); ctx.fill(); ctx.stroke();
+        ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5); ctx.stroke();
+      }); }
+      // keterangan proses
+      { const a=1-lab; ctx.globalAlpha=a*Math.min(1,u/.5); ctx.textAlign='right'; ctx.fillStyle='#D9DCE2'; ctx.font='700 18px'+FONT;
+        const txt=u<tC?'Menempatkan data RFM':u<tI0?'4 centroid awal':u<tKon?`Iterasi K-Means ${C.ix+1}`:'Konvergen';
+        ctx.fillText(txt,X1+20,Y0-48); }
+      // label segmen
+      if(lab>0) LAB.forEach((L,j)=>{
+        const a=ease((now-t2-.5-j*.15)/.6); if(a<=0) return; const q=T[L.c], top=L.y<450, w=300, h=62;
+        const lx=L.x+(L.x<1000?w*.6:w*.4), ly=top?L.y+h/2:L.y-h/2;
+        ctx.globalAlpha=.6*a; ctx.strokeStyle=COL[L.c]; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.moveTo(q[0],q[1]); ctx.lineTo(mix(q[0],lx,a),mix(q[1],ly,a)); ctx.stroke(); ctx.setLineDash([]);
+        const yy=L.y-h/2+(1-a)*(top?-12:12);
+        ctx.globalAlpha=a; ctx.fillStyle='rgba(20,24,31,.92)'; ctx.strokeStyle='#2C323D'; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.roundRect(L.x,yy,w,h,14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=COL[L.c]; ctx.beginPath(); ctx.arc(L.x+22,yy+22,7,0,6.283); ctx.fill();
+        ctx.textAlign='left'; ctx.fillStyle='#F3F2EE'; ctx.font='700 18px'+FONT; ctx.fillText(L.n,L.x+38,yy+28);
+        ctx.fillStyle='#9AA0AA'; ctx.font='500 15px'+FONT; ctx.fillText(L.v,L.x+38,yy+49);
+      });
+      ctx.globalAlpha=1;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

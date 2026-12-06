@@ -1,0 +1,24 @@
+# Lingkungan Python dan Jupyter
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+
+# Sistem dan file kunci Word
+.DS_Store
+~$*
+
+# Data (unduh sendiri dari UCI, lihat README)
+data/raw/
+data/processed/
+
+# Dokumen dosen dan artikel berhak cipta
+00_panduan/
+referensi/
+
+# Catatan pribadi
+PROGRESS.md
+slides/final_P15/persiapan_presentasi.md
+slides/final_P15/rancangan_slide.md
+
+# Uji di luar notebook
+outputs/eksplorasi/
