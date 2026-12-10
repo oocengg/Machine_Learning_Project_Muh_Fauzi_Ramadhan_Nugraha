@@ -19,11 +19,12 @@ Empat segmen yang terbentuk adalah Pelanggan andalan, Pelanggan rutin, Pendatang
 
 | Folder | Isi |
 |---|---|
-| `notebooks/` | Notebook final `..._ProyekML.ipynb` (dengan penjelasan) dan `..._ProyekML_kode.ipynb` (kode dengan judul section saja) |
+| `notebooks/` | Notebook final `..._ProyekML_kode.ipynb` |
 | `outputs/figures/`, `outputs/tables/` | Grafik dan tabel yang dibuat ulang oleh notebook |
 | `laporan/` | Laporan akhir (PDF dan DOCX) beserta sumbernya di `laporan/sumber/` |
 | `slides/progres_P13/` | Slide progres Pertemuan 13 |
-| `slides/final_P15/` | Slide presentasi akhir Pertemuan 15 (HTML, buka di peramban) |
+| `slides/final_P15/` | Slide presentasi akhir Pertemuan 15 (HTML, buka di peramban, dan PDF) |
+| `slides/upload_P15/` | Slide yang diunggah setelah presentasi: sampai baseline, sampai diagnosis K-Means, dan versi final (PPTX dan PDF) |
 | `data/raw/` | Tempat dataset mentah (tidak disertakan) |
 
 ## Menjalankan ulang
